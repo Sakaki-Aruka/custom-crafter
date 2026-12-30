@@ -75,18 +75,13 @@ val filtered: List<CRecipe> = CustomCrafterAPI.getRegisteredRecipeFromName { it.
 val exact: List<CRecipe> = CustomCrafterAPI.getRegisteredRecipeFromName("stone-to-coal")
 ```
 
-`getRegisteredRecipeFromPlugin(plugin)` returns all recipes registered by the specified plugin instance.
-
-```kotlin
-val mine: List<CRecipe> = CustomCrafterAPI.getRegisteredRecipeFromPlugin(this)
-```
-
 ### Registering recipes
 
 Use `registerRecipe(recipes: List<CRecipe>, plugin: JavaPlugin)` to register recipes.
 
 - Validation via `CRecipe.validate()` is performed at registration time, and a `ValidationResult` is returned. If any recipe is invalid (or `recipes` is empty), nothing is registered and `reasons` tells why. No exception is thrown, so check the returned value.
 - Recipe names are not restricted; multiple recipes may share the same name.
+- `plugin` is only passed to `RegisterCustomRecipeEvent`; it is not stored with the recipes.
 - After a successful registration, `RegisterCustomRecipeEvent` is fired.
 
 ```kotlin
@@ -106,28 +101,22 @@ if (!result.isValid) {
 
 ### Deregistering recipes
 
-Use `unregisterRecipe(name: String?, plugin: JavaPlugin?)` to deregister recipes matching the given conditions.
+Use `unregisterRecipe(name: String)` to deregister every recipe whose name exactly matches.
 `unregisterAllRecipes()` deregisters all recipes at once.
 Both fire an `UnregisterCustomRecipeEvent`.
 
-| Argument | Default | Behavior when `null` |
-|----------|---------|----------------------|
-| `name` | — | Name is not used as a filter |
-| `plugin` | `CustomCrafter.getInstance()` | Plugin is not used as a filter. When both are `null`, all recipes are deregistered |
-
 ```kotlin
-// Deregister a recipe by name (registered by the default plugin)
-CustomCrafterAPI.unregisterRecipe(name = "stone-to-coal")
-
-// Deregister all recipes registered by a specific plugin
-CustomCrafterAPI.unregisterRecipe(plugin = myPlugin)
-
-// Deregister all recipes regardless of plugin
-CustomCrafterAPI.unregisterRecipe(name = null, plugin = null)
+// Deregister recipes by name
+CustomCrafterAPI.unregisterRecipe("stone-to-coal")
 
 // Deregister all recipes
 CustomCrafterAPI.unregisterAllRecipes()
 ```
+
+:::caution
+Neither function distinguishes which plugin registered a recipe, so recipes registered by other plugins are deregistered as well.
+To deregister only your own recipes, give them names that do not collide with those of other plugins.
+:::
 
 ---
 

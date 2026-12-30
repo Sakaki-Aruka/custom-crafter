@@ -224,28 +224,31 @@ internal object CustomCrafterAPITest {
     }
 
     @Test
-    fun getRegisteredRecipeFromPluginTest() {
+    fun unregisterRecipeTest() {
         registerFiftyRecipes()
 
-        assertEquals(50, CustomCrafterAPI.getRegisteredRecipeFromPlugin(plugin).size)
+        CustomCrafterAPI.unregisterRecipe("-")
+        assertEquals(50, CustomCrafterAPI.getRecipes().size)
+
+        CustomCrafterAPI.unregisterRecipe("0")
+        assertEquals(49, CustomCrafterAPI.getRecipes().size)
+        assertFalse(CustomCrafterAPI.getRegisteredRecipeNames().contains("0"))
 
         CustomCrafterAPI.unregisterAllRecipes()
     }
 
     @Test
-    fun unregisterRecipeTest() {
-        registerFiftyRecipes()
+    fun unregisterRecipeRemovesSameNamedRecipesOfEveryPlugin() {
+        val items: Map<CoordinateComponent, CMatter> = mapOf(
+            CoordinateComponent(0, 0) to CMatterImpl.of(Material.STONE)
+        )
+        val another: PluginMock = MockBukkit.createMockPlugin("another")
+        assertValid(CustomCrafterAPI.registerRecipe(listOf(CRecipeImpl("same", items, CRecipe.Type.SHAPED)), plugin))
+        assertValid(CustomCrafterAPI.registerRecipe(listOf(CRecipeImpl("same", items, CRecipe.Type.SHAPED)), another))
+        assertEquals(2, CustomCrafterAPI.getRecipes().size)
 
-        CustomCrafterAPI.unregisterRecipe(name = "-", plugin = plugin)
-        assertEquals(50, CustomCrafterAPI.getRecipes().size)
-
-        CustomCrafterAPI.unregisterRecipe(name = "0", plugin = plugin)
-        assertEquals(49, CustomCrafterAPI.getRecipes().size)
-
-        CustomCrafterAPI.unregisterRecipe(plugin = plugin)
+        CustomCrafterAPI.unregisterRecipe("same")
         assertTrue(CustomCrafterAPI.getRecipes().isEmpty())
-
-        CustomCrafterAPI.unregisterAllRecipes()
     }
 
     // MockBukkit error

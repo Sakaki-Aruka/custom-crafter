@@ -75,18 +75,13 @@ val filtered: List<CRecipe> = CustomCrafterAPI.getRegisteredRecipeFromName { it.
 val exact: List<CRecipe> = CustomCrafterAPI.getRegisteredRecipeFromName("stone-to-coal")
 ```
 
-`getRegisteredRecipeFromPlugin(plugin)` は指定したプラグインインスタンスが登録したすべてのレシピを返します。
-
-```kotlin
-val mine: List<CRecipe> = CustomCrafterAPI.getRegisteredRecipeFromPlugin(this)
-```
-
 ### レシピの登録
 
 `registerRecipe(recipes: List<CRecipe>, plugin: JavaPlugin)` でレシピを登録します。
 
 - 登録時に `CRecipe.validate()` によるバリデーションが実行されます。戻り値は `ValidationResult` です。1 件でも不正なレシピがある場合 (または `recipes` が空の場合) は何も登録されず、理由が `reasons` に格納されます。例外はスローされないため、戻り値を確認してください。
 - レシピ名に制限はなく、同じ名前のレシピを複数登録できます。
+- `plugin` は `RegisterCustomRecipeEvent` に渡されるだけで、レシピと一緒に保存されることはありません。
 - 登録に成功すると `RegisterCustomRecipeEvent` が発火します。
 
 ```kotlin
@@ -106,28 +101,22 @@ if (!result.isValid) {
 
 ### レシピの解除
 
-`unregisterRecipe(name: String?, plugin: JavaPlugin?)` で条件に一致するレシピを解除します。
+`unregisterRecipe(name: String)` で名前が完全一致するレシピをすべて解除します。
 `unregisterAllRecipes()` ですべてのレシピをまとめて解除することもできます。
 どちらも `UnregisterCustomRecipeEvent` を発火します。
 
-| 引数       | デフォルト                         | `null` 時の動作                                    |
-|----------|-------------------------------|------------------------------------------------|
-| `name`   | —                             | 名前を絞り込み条件に使用しない                                |
-| `plugin` | `CustomCrafter.getInstance()` | プラグインを絞り込み条件に使用しない。両方が `null` の場合はすべてのレシピを解除する |
-
 ```kotlin
-// 名前で解除 (デフォルトプラグインで登録されたものが対象)
-CustomCrafterAPI.unregisterRecipe(name = "stone-to-coal")
-
-// 特定プラグインが登録したすべてのレシピを解除
-CustomCrafterAPI.unregisterRecipe(plugin = myPlugin)
-
-// プラグインを問わずすべてのレシピを解除
-CustomCrafterAPI.unregisterRecipe(name = null, plugin = null)
+// 名前で解除
+CustomCrafterAPI.unregisterRecipe("stone-to-coal")
 
 // すべてのレシピを解除
 CustomCrafterAPI.unregisterAllRecipes()
 ```
+
+:::caution
+どちらの関数もレシピを登録したプラグインを区別しないため、他のプラグインが登録したレシピも解除されます。
+自分のレシピだけを解除したい場合は、他のプラグインと重複しない名前をつけてください。
+:::
 
 ---
 

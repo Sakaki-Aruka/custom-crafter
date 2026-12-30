@@ -437,13 +437,7 @@ object CustomCrafterAPI {
     }
 
 
-    internal class CRecipeWrapper(
-        val recipe: CRecipe,
-        val pluginJarFileHash: Int,
-        val id: UUID = UUID.randomUUID()
-    )
-
-    private val recipes: ConcurrentHashMap<String, MutableList<CRecipeWrapper>> = ConcurrentHashMap()
+    private val recipes: ConcurrentHashMap<String, MutableList<CRecipe>> = ConcurrentHashMap()
 
     /**
      * Returns a set of all registered recipe names.
@@ -465,7 +459,6 @@ object CustomCrafterAPI {
     fun getRegisteredRecipeFromName(filter: (String) -> Boolean): List<CRecipe> {
         return recipes.entries.filter { (name, _) -> filter(name) }
             .flatMap { (_, list) -> list }
-            .map { it.recipe }
     }
 
     /**
@@ -480,19 +473,6 @@ object CustomCrafterAPI {
     }
 
     /**
-     * Returns recipes that are registered by given plugin instance.
-     * @param[plugin] Search plugin instance
-     * @return[List] list of matched recipes (`List<CRecipe>`)
-     * @since 5.2.0
-     */
-    @JvmStatic
-    fun getRegisteredRecipeFromPlugin(plugin: JavaPlugin): List<CRecipe> {
-        return recipes.entries.flatMap { (_, list) -> list }
-            .filter { it.pluginJarFileHash == plugin.hashCode() }
-            .map { it.recipe }
-    }
-
-    /**
      * Returns an immutable list of all registered recipes.
      *
      * The returned list cannot be modified.
@@ -501,7 +481,7 @@ object CustomCrafterAPI {
     @JvmStatic
     fun getRecipes(): List<CRecipe> {
         return synchronized(recipes) {
-            this.recipes.values.flatten().map { it.recipe }
+            this.recipes.values.flatten()
         }
     }
 
@@ -519,7 +499,7 @@ object CustomCrafterAPI {
      * ```
      *
      * @param[recipes] Recipes to register
-     * @param[plugin] Plugin instance registering the recipes
+     * @param[plugin] Plugin instance registering the recipes. Only passed to [RegisterCustomRecipeEvent].
      * @param[calledAsync] Called from async processing or not. (Default = false)
      * @return[ValidationResult] [ValidationResult.Valid] if registered. Otherwise every violation found,
      *   including the case where [recipes] is empty.
@@ -549,9 +529,7 @@ object CustomCrafterAPI {
 
         synchronized(this.recipes) {
             for (r in recipes) {
-                val wrapper = CRecipeWrapper(r, plugin.hashCode())
-                this.recipes[r.name]?.add(wrapper)
-                    ?: run { this.recipes[r.name] = Collections.synchronizedList(mutableListOf(wrapper)) }
+                this.recipes.getOrPut(r.name) { Collections.synchronizedList(mutableListOf()) }.add(r)
             }
         }
 
@@ -560,53 +538,19 @@ object CustomCrafterAPI {
     }
 
     /**
-     * Unregisters recipes that match the specified conditions.
+     * Unregisters every recipe whose name exactly matches [name], regardless of which plugin registered it.
      *
-     * If both [name] and [plugin] are `null`, all registered recipes are unregistered.
-     * @param[name] Target recipe name to filter by. If `null`, name is not used as a filter.
-     * @param[plugin] Plugin instance to filter by registering plugin.
-     *   Defaults to [CustomCrafter.getInstance], targeting recipes registered without an explicit plugin.
-     *   Pass `null` to exclude the plugin from the filter criteria.
+     * @param[name] Target recipe name
      * @param[calledAsync] Called from async processing or not. (Default = false)
+     * @see[unregisterAllRecipes]
      */
     @JvmStatic
     @JvmOverloads
-    fun unregisterRecipe(
-        name: String? = null,
-        plugin: JavaPlugin? = CustomCrafter.getInstance(),
-        calledAsync: Boolean = false
-    ) {
-        val unregisteredRecipes: MutableList<CRecipe> = mutableListOf()
-
-        if (name == null && plugin == null) {
-            unregisterAllRecipes()
-            return
+    fun unregisterRecipe(name: String, calledAsync: Boolean = false) {
+        val unregisteredRecipes: List<CRecipe> = synchronized(recipes) {
+            recipes.remove(name)?.toList().orEmpty()
         }
-
-        if (plugin != null) {
-            synchronized(recipes) {
-                recipes.forEach(Long.MAX_VALUE) { n, list ->
-                    val removeTargets: List<CRecipeWrapper> = list.filter { wrapper ->
-                        wrapper.pluginJarFileHash == plugin.hashCode() && (name?.equals(n) ?: true)
-                    }
-                    list.removeAll(removeTargets)
-                    unregisteredRecipes.addAll(removeTargets.map { it.recipe })
-                    if (list.isEmpty()) {
-                        recipes.remove(n)
-                    }
-                }
-            }
-            UnregisterCustomRecipeEvent(unregisteredRecipes.toList(), calledAsync).callEvent()
-            return
-        }
-
-        // name only filter
-        synchronized(recipes) {
-            recipes.remove(name)?.let { list ->
-                unregisteredRecipes.addAll(list.map { wrapper -> wrapper.recipe })
-            }
-        }
-        UnregisterCustomRecipeEvent(unregisteredRecipes.toList(), calledAsync).callEvent()
+        UnregisterCustomRecipeEvent(unregisteredRecipes, calledAsync).callEvent()
     }
 
     /**
@@ -619,7 +563,7 @@ object CustomCrafterAPI {
     fun unregisterAllRecipes(calledAsync: Boolean = false) {
         val removedRecipes: MutableList<CRecipe> = mutableListOf()
         synchronized(recipes) {
-            recipes.forEach { (_, wrappers) -> removedRecipes.addAll(wrappers.map { it.recipe }) }
+            recipes.forEach { (_, list) -> removedRecipes.addAll(list) }
             recipes.clear()
         }
         UnregisterCustomRecipeEvent(removedRecipes, calledAsync).callEvent()
