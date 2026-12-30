@@ -174,18 +174,17 @@ val shapeless2 = CRecipeImpl(
 
 ### Recipe validation
 
-You can call `CRecipe.isValidRecipe()` to check in advance whether the recipe is in a registrable state.
-`CustomCrafterAPI.registerRecipe()` calls this method internally, and throws an `IllegalStateException` if it fails.
+You can call `CRecipe.validate()` to check in advance whether the recipe is in a registrable state.
+`CustomCrafterAPI.registerRecipe()` calls this method internally, and returns `ValidationResult.Invalid` without registering if it fails.
 
 ```kotlin
 val recipe = CRecipeImpl(/* ... */)
-try {
-    recipe.isValidRecipe()
-} catch (e: IllegalStateException) {
-    println("Recipe is invalid: ${e.message}")
+val validation: ValidationResult = recipe.validate()
+if (!validation.isValid) {
+    validation.reasons.forEach { println("Recipe is invalid: ${it.message}") }
     return
 }
-CustomCrafterAPI.registerRecipe(recipe)
+CustomCrafterAPI.registerRecipe(listOf(recipe))
 ```
 
 ## predicates (Nullable)

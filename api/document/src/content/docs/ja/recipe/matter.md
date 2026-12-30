@@ -117,8 +117,8 @@ Java の非同期処理は協調的に動作するので、処理が不要にな
 
 ## その他
 
-CustomCrafterAPI に登録するレシピに使用されている CMatter はいくつかの基準を満たしている必要があり、 `CMatter#isValidMatter` をオーバーライドしない限りはデフォルトのチェック機構がレシピを登録するたびに呼びされ整合性を確認します。  
-`isValidMatter` のチェックを通過しなかった CMatter を含むレシピは CustomCrafterAPI へ登録することは出来ません。  
+CustomCrafterAPI に登録するレシピに使用されている CMatter はいくつかの基準を満たしている必要があり、 `CMatter#validate` をオーバーライドしない限りはデフォルトのチェック機構がレシピを登録するたびに呼びされ整合性を確認します。  
+`validate` のチェックを通過しなかった CMatter を含むレシピは CustomCrafterAPI へ登録することは出来ません。  
 
 ## 派生
 

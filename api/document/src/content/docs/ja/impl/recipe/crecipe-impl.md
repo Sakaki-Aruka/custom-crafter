@@ -36,7 +36,8 @@ open class CRecipeImpl @JvmOverloads constructor(
 
 不定形レシピを簡潔に作成するためのファクトリメソッドです。
 `items` に `CMatter` のリストを渡すと、座標の割り当てを自動で行います。
-内部で `isValidRecipe()` を呼び出してバリデーションを行い、失敗した場合は例外をスローします。
+内部で `validate()` を呼び出してバリデーションを行い、失敗した場合は `null` を返します。理由を知りたい場合は `explainer` を指定してください。
+`items` のサイズが範囲外の場合は `IllegalArgumentException` をスローします。
 
 ```kotlin
 @JvmStatic
@@ -45,7 +46,8 @@ fun shapeless(
     items: List<CMatter>,
     predicates: List<CRecipePredicate>? = null,
     results: List<ResultSupplier>? = null,
-): CRecipeImpl
+    explainer: Explainer? = null,
+): CRecipeImpl?
 ```
 
 `items` のサイズは 1 以上 36 以下である必要があります。
@@ -175,16 +177,15 @@ open class CategorizedRecipe(
 
 ## バリデーション
 
-`CRecipeImpl.isValidRecipe()` でレシピが登録可能な状態かを確認できます。
-`CustomCrafterAPI.registerRecipe()` は内部でこのメソッドを呼び出しており、失敗した場合は `IllegalStateException` がスローされます。
+`CRecipeImpl.validate()` でレシピが登録可能な状態かを確認できます。
+`CustomCrafterAPI.registerRecipe()` は内部でこのメソッドを呼び出しており、失敗した場合は登録せずに `ValidationResult.Invalid` を返します。
 
 ```kotlin
 val recipe = CRecipeImpl(/* ... */)
-try {
-    recipe.isValidRecipe()
-} catch (e: IllegalStateException) {
-    println("レシピが無効です: ${e.message}")
+val validation: ValidationResult = recipe.validate()
+if (!validation.isValid) {
+    validation.reasons.forEach { println("レシピが無効です: ${it.message}") }
     return
 }
-CustomCrafterAPI.registerRecipe(recipe)
+CustomCrafterAPI.registerRecipe(listOf(recipe))
 ```

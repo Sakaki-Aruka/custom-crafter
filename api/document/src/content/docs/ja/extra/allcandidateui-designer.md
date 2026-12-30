@@ -117,11 +117,11 @@ val baked: AllCandidateUIDesigner.Baked = myDesigner.bake(context)
 
 | メソッド / プロパティ | 型 | 概要 |
 |----------------------|----|------|
-| `isValid()` | `Unit` | bake された値を検証する。不正な場合は説明付きの `IllegalStateException` をスローする |
+| `validate()` | `ValidationResult` | bake された値を検証する。不正な場合は理由 (`IllegalStateException`) を持った `ValidationResult.Invalid` を返す |
 | `ungeneratedIcon(recipe)` | `ItemStack` | `recipe` のプレースホルダーアイコンを返す。生成されたアイテムが表示不可の場合はデフォルトのプレースホルダーへフォールバックする |
 | `recipeSlotsIndex` | `Set<Int>` | `recipeSlots` と同じスロット座標をインデックス (`Set<Int>`) で表したもの |
 
 :::note
-`setAllCandidateUIDesigner` を呼び出すと、内部的に `designer.bakeWithEmptyContext()` が実行され `isValid()` のチェックが行われます。
-`recipeSlots` が空、51 件超、またはボタン座標と重複するなど、bake された値が不正な場合は例外がスローされデザイナーの設定は失敗します。
+`setAllCandidateUIDesigner` を呼び出すと、内部的に `designer.bakeWithEmptyContext()` が実行され `validate()` のチェックが行われます。
+`recipeSlots` が空、51 件超、またはボタン座標と重複するなど、bake された値が不正な場合は `ValidationResult.Invalid` が返り、デザイナーは変更されません。
 :::

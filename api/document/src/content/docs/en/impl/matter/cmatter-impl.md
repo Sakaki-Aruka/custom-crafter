@@ -40,7 +40,7 @@ If `null` is passed, no predicates are executed at all.
 ## Factory Methods
 
 Instead of calling the constructor directly, you can use the following factory methods for more concise code.
-All of them call `isValidMatter()` internally to perform validation.
+All of them call `validate()` internally to perform validation, and throw an `IllegalStateException` if it fails.
 
 ### `of(vararg materials)`
 

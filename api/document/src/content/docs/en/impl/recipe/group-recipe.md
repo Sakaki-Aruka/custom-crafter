@@ -80,18 +80,18 @@ GroupRecipe.Context.default(coordinate: CoordinateComponent): Context
 // → members: {coordinate}, min: 1
 ```
 
-### Context.isValidGroups()
+### Context.validateGroups()
 
 A method that checks whether a set of `Context` instances is consistent with `items`.
 
 ```kotlin
-GroupRecipe.Context.isValidGroups(
+GroupRecipe.Context.validateGroups(
     groups: Set<Context>,
     items: Map<CoordinateComponent, CMatter>
-)
+): ValidationResult
 ```
 
-Throws `IllegalArgumentException` in the following cases:
+Returns `ValidationResult.Invalid` (with `IllegalArgumentException` reasons) in the following cases:
 - A `Context` with an empty `members` set exists
 - A coordinate in `members` does not exist as a key in `items`
 - The same coordinate appears in multiple `Context` instances (duplicate)
@@ -123,6 +123,7 @@ GroupRecipe.Matter.of(
 | `includeAir` | `false` | Whether to add `Material.AIR` as a candidate |
 
 Throws `IllegalArgumentException` if `matter` is already a `GroupRecipe.Matter`.
+Throws `IllegalStateException` if the generated `Matter` is invalid.
 
 The generated `Matter` internally uses a `CMatterPredicate` called `originalChecker`, which
 delegates to the original `CMatter`'s `predicates` check when the placed item is not Air.
@@ -141,7 +142,7 @@ GroupRecipe.createGroups(
 ): Set<Context>
 ```
 
-Internally calls `Context.isValidGroups()` for validation and throws an exception if any invalid `Context` is found.
+Internally calls `Context.validateGroups()` for validation and throws an `IllegalArgumentException` if any invalid `Context` is found.
 
 ---
 

@@ -85,7 +85,7 @@ val mine: List<CRecipe> = CustomCrafterAPI.getRegisteredRecipeFromPlugin(this)
 
 `registerRecipe(recipes: List<CRecipe>, plugin: JavaPlugin)` でレシピを登録します。
 
-- 登録時に `CRecipe.isValidRecipe()` によるバリデーションが実行されます。失敗した場合は `IllegalStateException` がスローされます。
+- 登録時に `CRecipe.validate()` によるバリデーションが実行されます。戻り値は `ValidationResult` です。1 件でも不正なレシピがある場合 (または `recipes` が空の場合) は何も登録されず、理由が `reasons` に格納されます。例外はスローされないため、戻り値を確認してください。
 - レシピ名に制限はなく、同じ名前のレシピを複数登録できます。
 - 登録に成功すると `RegisterCustomRecipeEvent` が発火します。
 
@@ -98,7 +98,10 @@ val recipe = CRecipeImpl(
     type = CRecipe.Type.SHAPED
 )
 
-CustomCrafterAPI.registerRecipe(listOf(recipe))
+val result: ValidationResult = CustomCrafterAPI.registerRecipe(listOf(recipe))
+if (!result.isValid) {
+    result.reasons.forEach { println(it.message) }
+}
 ```
 
 ### レシピの解除
@@ -215,12 +218,17 @@ CustomCrafterAPI.setUseMultipleResultCandidateFeature(CustomCrafterAPI.DEFAULT_U
 詳細は [CraftUIDesigner のページ](../../extra/craftui-designer/) を参照してください。
 デフォルト: `CraftUIDesigner.DEFAULT` (`DEFAULT_CRAFT_UI_DESIGNER`)。
 
+設定時に検証され、戻り値の `ValidationResult` が `Invalid` の場合は変更されません。例外はスローされないため、戻り値を確認してください。
+
 ```kotlin
 val myDesigner = object : CraftUIDesigner {
     override fun title(context: CraftUIDesigner.Context) = Component.text("My Crafter")
     // ... その他のメソッドを実装
 }
-CustomCrafterAPI.setCraftUIDesigner(myDesigner)
+val result: ValidationResult = CustomCrafterAPI.setCraftUIDesigner(myDesigner)
+if (!result.isValid) {
+    result.reasons.forEach { println(it.message) }
+}
 
 // デフォルトに戻す
 CustomCrafterAPI.setCraftUIDesigner(CustomCrafterAPI.DEFAULT_CRAFT_UI_DESIGNER)
@@ -232,12 +240,17 @@ AllCandidateUI の外観をカスタマイズするデザイナーを設定し�
 詳細は [AllCandidateUIDesigner のページ](../../extra/allcandidateui-designer/) を参照してください。
 デフォルト: `AllCandidateUIDesigner.DEFAULT` (`DEFAULT_ALL_CANDIDATE_UI_DESIGNER`)。
 
+設定時に検証され、戻り値の `ValidationResult` が `Invalid` の場合は変更されません。例外はスローされないため、戻り値を確認してください。
+
 ```kotlin
 val myDesigner = object : AllCandidateUIDesigner {
     override fun title(context: AllCandidateUIDesigner.Context) = Component.text("全候補")
     // ... 必要なメソッドをオーバーライド
 }
-CustomCrafterAPI.setAllCandidateUIDesigner(myDesigner)
+val result: ValidationResult = CustomCrafterAPI.setAllCandidateUIDesigner(myDesigner)
+if (!result.isValid) {
+    result.reasons.forEach { println(it.message) }
+}
 
 // デフォルトに戻す
 CustomCrafterAPI.setAllCandidateUIDesigner(CustomCrafterAPI.DEFAULT_ALL_CANDIDATE_UI_DESIGNER)

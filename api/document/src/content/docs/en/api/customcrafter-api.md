@@ -85,7 +85,7 @@ val mine: List<CRecipe> = CustomCrafterAPI.getRegisteredRecipeFromPlugin(this)
 
 Use `registerRecipe(recipes: List<CRecipe>, plugin: JavaPlugin)` to register recipes.
 
-- Validation via `CRecipe.isValidRecipe()` is performed at registration time; an `IllegalStateException` is thrown if validation fails.
+- Validation via `CRecipe.validate()` is performed at registration time, and a `ValidationResult` is returned. If any recipe is invalid (or `recipes` is empty), nothing is registered and `reasons` tells why. No exception is thrown, so check the returned value.
 - Recipe names are not restricted; multiple recipes may share the same name.
 - After a successful registration, `RegisterCustomRecipeEvent` is fired.
 
@@ -98,7 +98,10 @@ val recipe = CRecipeImpl(
     type = CRecipe.Type.SHAPED
 )
 
-CustomCrafterAPI.registerRecipe(listOf(recipe))
+val result: ValidationResult = CustomCrafterAPI.registerRecipe(listOf(recipe))
+if (!result.isValid) {
+    result.reasons.forEach { println(it.message) }
+}
 ```
 
 ### Deregistering recipes
@@ -215,12 +218,17 @@ Sets the designer that customizes the appearance of the crafting UI.
 See the [CraftUIDesigner page](../../extra/craftui-designer/) for details.
 Default: `CraftUIDesigner.DEFAULT` (`DEFAULT_CRAFT_UI_DESIGNER`).
 
+The designer is validated when set. If the returned `ValidationResult` is `Invalid`, nothing is changed. No exception is thrown, so check the returned value.
+
 ```kotlin
 val myDesigner = object : CraftUIDesigner {
     override fun title(context: CraftUIDesigner.Context) = Component.text("My Crafter")
     // ... implement other methods
 }
-CustomCrafterAPI.setCraftUIDesigner(myDesigner)
+val result: ValidationResult = CustomCrafterAPI.setCraftUIDesigner(myDesigner)
+if (!result.isValid) {
+    result.reasons.forEach { println(it.message) }
+}
 
 // Reset to default
 CustomCrafterAPI.setCraftUIDesigner(CustomCrafterAPI.DEFAULT_CRAFT_UI_DESIGNER)
@@ -232,12 +240,17 @@ Sets the designer that customizes the appearance of the AllCandidateUI.
 See the [AllCandidateUIDesigner page](../../extra/allcandidateui-designer/) for details.
 Default: `AllCandidateUIDesigner.DEFAULT` (`DEFAULT_ALL_CANDIDATE_UI_DESIGNER`).
 
+The designer is validated when set. If the returned `ValidationResult` is `Invalid`, nothing is changed. No exception is thrown, so check the returned value.
+
 ```kotlin
 val myDesigner = object : AllCandidateUIDesigner {
     override fun title(context: AllCandidateUIDesigner.Context) = Component.text("All Recipes")
     // ... override other methods as needed
 }
-CustomCrafterAPI.setAllCandidateUIDesigner(myDesigner)
+val result: ValidationResult = CustomCrafterAPI.setAllCandidateUIDesigner(myDesigner)
+if (!result.isValid) {
+    result.reasons.forEach { println(it.message) }
+}
 
 // Reset to default
 CustomCrafterAPI.setAllCandidateUIDesigner(CustomCrafterAPI.DEFAULT_ALL_CANDIDATE_UI_DESIGNER)

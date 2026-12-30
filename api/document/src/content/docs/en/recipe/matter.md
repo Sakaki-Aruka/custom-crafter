@@ -117,8 +117,8 @@ Therefore, periodically check the async context's (`asyncContext`) `isInterrupte
 
 ## Other
 
-CMatter instances used in recipes registered with CustomCrafterAPI must satisfy certain criteria. Unless `CMatter#isValidMatter` is overridden, the default check mechanism is invoked every time a recipe is registered to verify integrity.
-Recipes containing CMatter that does not pass the `isValidMatter` check cannot be registered with CustomCrafterAPI.
+CMatter instances used in recipes registered with CustomCrafterAPI must satisfy certain criteria. Unless `CMatter#validate` is overridden, the default check mechanism is invoked every time a recipe is registered to verify integrity.
+Recipes containing CMatter that does not pass the `validate` check cannot be registered with CustomCrafterAPI.
 
 ## Subtypes
 

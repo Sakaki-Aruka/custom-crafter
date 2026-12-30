@@ -40,7 +40,7 @@ open class CMatterImpl @JvmOverloads constructor(
 ## ファクトリメソッド
 
 コンストラクタを直接呼ぶ代わりに、以下のファクトリメソッドを使うと簡潔に書けます。
-いずれも内部で `isValidMatter()` を呼び出してバリデーションを行います。
+いずれも内部で `validate()` を呼び出してバリデーションを行い、不正な場合は `IllegalStateException` をスローします。
 
 ### `of(vararg materials)`
 

@@ -80,18 +80,18 @@ GroupRecipe.Context.default(coordinate: CoordinateComponent): Context
 // → members: {coordinate}, min: 1
 ```
 
-### Context.isValidGroups()
+### Context.validateGroups()
 
 `Context` の集合と `items` が整合しているかを確認するメソッドです。
 
 ```kotlin
-GroupRecipe.Context.isValidGroups(
+GroupRecipe.Context.validateGroups(
     groups: Set<Context>,
     items: Map<CoordinateComponent, CMatter>
-)
+): ValidationResult
 ```
 
-以下の場合に `IllegalArgumentException` をスローします:
+以下の場合に `ValidationResult.Invalid` を返します (理由は `IllegalArgumentException`):
 - `members` が空の `Context` が存在する
 - `members` に含まれる座標が `items` のキーに存在しない
 - 複数の `Context` に同じ座標が含まれている (重複)
@@ -123,6 +123,7 @@ GroupRecipe.Matter.of(
 | `includeAir` | `false` | `Material.AIR` を候補に追加するかどうか |
 
 `matter` が既に `GroupRecipe.Matter` である場合は `IllegalArgumentException` がスローされます。
+生成した `Matter` が不正な場合は `IllegalStateException` がスローされます。
 
 生成された `Matter` は内部的に `originalChecker` という `CMatterPredicate` を使用し、
 配置されたアイテムが Air でない場合は元の `CMatter` の `predicates` チェックに委譲します。
@@ -141,8 +142,8 @@ GroupRecipe.createGroups(
 ): Set<Context>
 ```
 
-内部で `Context.isValidGroups()` を呼び出してバリデーションを行い、
-不正な `Context` があれば例外をスローします。
+内部で `Context.validateGroups()` を呼び出してバリデーションを行い、
+不正な `Context` があれば `IllegalArgumentException` をスローします。
 
 ---
 

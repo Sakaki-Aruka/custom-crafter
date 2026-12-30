@@ -137,9 +137,14 @@ The main methods provided by `Baked` are as follows:
 |----------|------|
 | `apply(ui: Inventory)` | Places the button and blank slot items into the inventory |
 | `craftSlots()` | Returns a list of coordinates for the 36 craftable slots |
-| `isValid()` | Validates whether the craft slots form a 6×6 square |
+| `validate()` | Validates things such as whether the craft slots form a 6×6 square, and returns a `ValidationResult` |
 
 :::note
-When `setCraftUIDesigner` is called, `designer.bake(Context(player = null))` is executed internally and an `isValid()` check is performed.
-If the craft slots do not form a 6×6 square of 36 slots, an exception is thrown and the designer registration fails.
+When `setCraftUIDesigner` is called, `designer.bake(Context(player = null))` is executed internally and a `validate()` check is performed.
+If the craft slots do not form a 6×6 square of 36 slots, a `ValidationResult.Invalid` is returned and the designer is not changed.
+:::
+
+:::caution
+`setCraftUIDesigner` only validates the result for the `player = null` context.
+If your designer returns a different design for each player, the result for that player is validated again when the crafting UI is opened. If it is invalid, an `IllegalArgumentException` is thrown and the UI does not open (`IllegalStateException` in 5.4.0 and earlier).
 :::
