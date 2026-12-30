@@ -24,8 +24,8 @@ interface CRecipe {
 It is recommended to use a name that is unique across all registered recipes and easy for users to recognise.
 
 :::note
-From version 5.2.0, the recipe name can be used as a restriction during recipe registration.
-Since it may become impossible to register recipes with duplicate names, using a unique name is now strongly recommended.
+The recipe name restriction on registration was removed in version 5.5.0, so multiple recipes may share the same name.
+To avoid duplicate names, check `CustomCrafterAPI.getRegisteredRecipeNames()` before registering.
 :::
 
 ## items
