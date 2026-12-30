@@ -18,21 +18,12 @@ Fired when a recipe is about to be registered via `CustomCrafterAPI.registerReci
 | `recipes` | `List<CRecipe>` | The list of recipes that are about to be registered |
 | `isAsync` | `Boolean` | Whether the call originated from an asynchronous thread (since 5.2.0) |
 
-Calling `registererMeta()` returns the `PluginMeta` of the plugin that registered the recipes.
-Returns `null` if the registration was performed by CustomCrafterAPI itself (since 5.2.0).
-
 ```kotlin
 class RecipeRegisterListener : Listener {
     @EventHandler
     fun onRegister(event: RegisterCustomRecipeEvent) {
         event.recipes.forEach { recipe ->
             println("Recipe registered: ${recipe.name}")
-        }
-
-        // Example: check which plugin registered the recipes
-        val registerer = event.registererMeta()
-        if (registerer != null) {
-            println("Registered by: ${registerer.name}")
         }
     }
 }

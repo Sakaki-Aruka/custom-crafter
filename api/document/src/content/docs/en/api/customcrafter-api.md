@@ -77,11 +77,10 @@ val exact: List<CRecipe> = CustomCrafterAPI.getRegisteredRecipeFromName("stone-t
 
 ### Registering recipes
 
-Use `registerRecipe(recipes: List<CRecipe>, plugin: JavaPlugin)` to register recipes.
+Use `registerRecipe(recipes: List<CRecipe>)` to register recipes.
 
 - Validation via `CRecipe.validate()` is performed at registration time, and a `ValidationResult` is returned. If any recipe is invalid (or `recipes` is empty), nothing is registered and `reasons` tells why. No exception is thrown, so check the returned value.
 - Recipe names are not restricted; multiple recipes may share the same name.
-- `plugin` is only passed to `RegisterCustomRecipeEvent`; it is not stored with the recipes.
 - After a successful registration, `RegisterCustomRecipeEvent` is fired.
 
 ```kotlin

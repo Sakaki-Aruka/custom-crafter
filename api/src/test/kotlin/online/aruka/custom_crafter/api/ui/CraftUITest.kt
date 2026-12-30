@@ -54,7 +54,7 @@ internal object CraftUITest {
         val matter = CMatterImpl.single(Material.STONE)
         val items = CoordinateComponent.square(3).associateWith { _ -> matter }
         val recipes = (0..<50).map { t -> CRecipeImpl(t.toString(), items, CRecipe.Type.SHAPED) }
-        CustomCrafterAPI.registerRecipe(recipes, plugin = MockBukkit.createMockPlugin())
+        CustomCrafterAPI.registerRecipe(recipes)
     }
 
     @AfterEach

@@ -56,7 +56,7 @@ object AllCandidateUITest {
         val matter = CMatterImpl.single(Material.STONE)
         val items = CoordinateComponent.square(3).associateWith { _ -> matter }
         val recipes: List<CRecipe> = (0..<50).map { t -> CRecipeImpl(name = t.toString(), items = items, type = CRecipe.Type.SHAPED) }
-        CustomCrafterAPI.registerRecipe(recipes = recipes, plugin = MockBukkit.createMockPlugin())
+        CustomCrafterAPI.registerRecipe(recipes = recipes)
     }
 
     @AfterEach
@@ -397,7 +397,7 @@ object AllCandidateUITest {
         val matter = CMatterImpl.single(Material.STONE)
         val items = CoordinateComponent.square(3).associateWith { _ -> matter }
         val extraRecipes = (0..<41).map { t -> CRecipeImpl("ex-$t", items, CRecipe.Type.SHAPED) }
-        CustomCrafterAPI.registerRecipe(recipes = extraRecipes, MockBukkit.createMockPlugin())
+        CustomCrafterAPI.registerRecipe(recipes = extraRecipes)
         assertValid(CustomCrafterAPI.setAllCandidateUIDesigner(AllCandidateUIDesigner.DEFAULT))
 
         val craftUI = CraftUI()
@@ -605,7 +605,7 @@ object AllCandidateUITest {
         val matter = CMatterImpl.single(Material.STONE)
         val items = CoordinateComponent.square(3).associateWith { _ -> matter }
         val recipes = (0..<45).map { t -> CRecipeImpl(t.toString(), items, CRecipe.Type.SHAPED) }
-        CustomCrafterAPI.registerRecipe(recipes, MockBukkit.createMockPlugin())
+        CustomCrafterAPI.registerRecipe(recipes)
 
         val craftUI = CraftUI()
         CoordinateComponent.square(3).forEach { c ->
@@ -639,7 +639,7 @@ object AllCandidateUITest {
         val matter = CMatterImpl.single(Material.STONE)
         val items = CoordinateComponent.square(3).associateWith { _ -> matter }
         val recipe = CRecipeImpl("", items, CRecipe.Type.SHAPED)
-        CustomCrafterAPI.registerRecipe(listOf(recipe), MockBukkit.createMockPlugin())
+        CustomCrafterAPI.registerRecipe(listOf(recipe))
 
         val craftUI = CraftUI()
         CoordinateComponent.square(3).forEach { c ->

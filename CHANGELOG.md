@@ -8,6 +8,8 @@
 * `CustomCrafterAPI.getBaseBlock()`, `setBaseBlock()`, `DEFAULT_BASE_BLOCK`, and `CustomCrafterAPIPropertiesChangeEvent.PropertyKey.BASE_BLOCK` have been removed. Use `getBaseBlockChecker()`, `setBaseBlockChecker()`, `DEFAULT_BASE_BLOCK_CHECKER`, and `PropertyKey.BASE_BLOCK_CHECKER` instead. 
 * The `/cc get base-block` command has been removed. 
 * `CustomCrafterAPI.getRegisteredRecipeFromPlugin()` has been removed. Registered recipes no longer remember which plugin registered them.
+* `CustomCrafterAPI.registerRecipe()` no longer takes a `plugin`: `registerRecipe(recipes, calledAsync = false)`.
+* `RegisterCustomRecipeEvent.registererMeta()` and the `registeredBy` constructor parameter have been removed.
 * `CustomCrafterAPI.unregisterRecipe()` no longer takes a `plugin`, and `name` is now required: `unregisterRecipe(name, calledAsync = false)`. It removes every recipe with that name, **including those registered by other plugins**. Use `unregisterAllRecipes()` to remove all recipes.
 * `CMatter.isValidMatter()` and `CRecipe.isValidRecipe()` have been renamed to `validate()` and now return `ValidationResult` instead of throwing. Custom implementations must override `validate()`, and callers must check the returned value.
 * `GroupRecipe.Context.isValidGroups()` and `ShapelessGroupRecipe.isValidGroups()` have been renamed to `validateGroups()` and now return `ValidationResult` instead of throwing.

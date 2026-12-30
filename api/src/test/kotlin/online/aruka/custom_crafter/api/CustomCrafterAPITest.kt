@@ -22,7 +22,6 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.assertThrows
 import org.mockbukkit.mockbukkit.MockBukkit
 import org.mockbukkit.mockbukkit.ServerMock
-import org.mockbukkit.mockbukkit.plugin.PluginMock
 import org.mockbukkit.mockbukkit.world.WorldMock
 import java.util.UUID
 import java.util.function.BiFunction
@@ -32,12 +31,10 @@ import kotlin.test.assertFalse
 internal object CustomCrafterAPITest {
 
     private lateinit var server: ServerMock
-    private lateinit var plugin: PluginMock
 
     @BeforeEach
     fun setup() {
         server = MockBukkit.mock()
-        plugin = MockBukkit.createMockPlugin()
         server.addWorld(WorldMock())
     }
 
@@ -147,7 +144,7 @@ internal object CustomCrafterAPITest {
             CoordinateComponent(0, 0) to CMatterImpl.of(Material.STONE)
         )
         val recipes: List<CRecipe> = (0..<50).map { t -> CRecipeImpl(t.toString(), items, CRecipe.Type.SHAPED) }
-        assertValid(CustomCrafterAPI.registerRecipe(recipes, plugin))
+        assertValid(CustomCrafterAPI.registerRecipe(recipes))
     }
 
     @Test
@@ -165,13 +162,13 @@ internal object CustomCrafterAPITest {
         val valid = CRecipeImpl("valid", items, CRecipe.Type.SHAPED)
         val invalid = CRecipeImpl("invalid", emptyMap(), CRecipe.Type.SHAPED)
 
-        assertInvalid<IllegalStateException>(CustomCrafterAPI.registerRecipe(listOf(valid, invalid), plugin))
+        assertInvalid<IllegalStateException>(CustomCrafterAPI.registerRecipe(listOf(valid, invalid)))
         assertEquals(0, CustomCrafterAPI.getRecipes().size)
     }
 
     @Test
     fun registerRecipeRejectsEmptyList() {
-        assertInvalid<IllegalArgumentException>(CustomCrafterAPI.registerRecipe(emptyList(), plugin))
+        assertInvalid<IllegalArgumentException>(CustomCrafterAPI.registerRecipe(emptyList()))
     }
 
     @Test
@@ -185,13 +182,13 @@ internal object CustomCrafterAPITest {
         val space0 = CRecipeImpl("abc", items, CRecipe.Type.SHAPED)
         val space1 = CRecipeImpl("a b c", items, CRecipe.Type.SHAPED)
 
-        assertValid(CustomCrafterAPI.registerRecipe(listOf(same0, same1), plugin))
-        assertValid(CustomCrafterAPI.registerRecipe(listOf(space0, space1), plugin))
+        assertValid(CustomCrafterAPI.registerRecipe(listOf(same0, same1)))
+        assertValid(CustomCrafterAPI.registerRecipe(listOf(space0, space1)))
         assertEquals(4, CustomCrafterAPI.getRecipes().size)
         assertEquals(2, CustomCrafterAPI.getRegisteredRecipeFromName("0").size)
 
         // duplicates of already registered names are also accepted
-        assertValid(CustomCrafterAPI.registerRecipe(listOf(same0), plugin))
+        assertValid(CustomCrafterAPI.registerRecipe(listOf(same0)))
         assertEquals(3, CustomCrafterAPI.getRegisteredRecipeFromName("0").size)
         CustomCrafterAPI.unregisterAllRecipes()
     }
@@ -238,13 +235,12 @@ internal object CustomCrafterAPITest {
     }
 
     @Test
-    fun unregisterRecipeRemovesSameNamedRecipesOfEveryPlugin() {
+    fun unregisterRecipeRemovesEverySameNamedRecipe() {
         val items: Map<CoordinateComponent, CMatter> = mapOf(
             CoordinateComponent(0, 0) to CMatterImpl.of(Material.STONE)
         )
-        val another: PluginMock = MockBukkit.createMockPlugin("another")
-        assertValid(CustomCrafterAPI.registerRecipe(listOf(CRecipeImpl("same", items, CRecipe.Type.SHAPED)), plugin))
-        assertValid(CustomCrafterAPI.registerRecipe(listOf(CRecipeImpl("same", items, CRecipe.Type.SHAPED)), another))
+        assertValid(CustomCrafterAPI.registerRecipe(listOf(CRecipeImpl("same", items, CRecipe.Type.SHAPED))))
+        assertValid(CustomCrafterAPI.registerRecipe(listOf(CRecipeImpl("same", items, CRecipe.Type.SHAPED))))
         assertEquals(2, CustomCrafterAPI.getRecipes().size)
 
         CustomCrafterAPI.unregisterRecipe("same")

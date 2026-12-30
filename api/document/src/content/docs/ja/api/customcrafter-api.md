@@ -77,11 +77,10 @@ val exact: List<CRecipe> = CustomCrafterAPI.getRegisteredRecipeFromName("stone-t
 
 ### レシピの登録
 
-`registerRecipe(recipes: List<CRecipe>, plugin: JavaPlugin)` でレシピを登録します。
+`registerRecipe(recipes: List<CRecipe>)` でレシピを登録します。
 
 - 登録時に `CRecipe.validate()` によるバリデーションが実行されます。戻り値は `ValidationResult` です。1 件でも不正なレシピがある場合 (または `recipes` が空の場合) は何も登録されず、理由が `reasons` に格納されます。例外はスローされないため、戻り値を確認してください。
 - レシピ名に制限はなく、同じ名前のレシピを複数登録できます。
-- `plugin` は `RegisterCustomRecipeEvent` に渡されるだけで、レシピと一緒に保存されることはありません。
 - 登録に成功すると `RegisterCustomRecipeEvent` が発火します。
 
 ```kotlin

@@ -55,7 +55,7 @@ class Demo : JavaPlugin() {
     }
 
     private fun register(recipes: List<CRecipe>) {
-        warnIfInvalid(CustomCrafterAPI.registerRecipe(recipes, this))
+        warnIfInvalid(CustomCrafterAPI.registerRecipe(recipes))
     }
 
     private fun warnIfInvalid(result: ValidationResult) {

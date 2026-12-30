@@ -18,21 +18,12 @@ CustomCrafterAPI は Bukkit の `Event` を実装した独自のイベントを�
 | `recipes` | `List<CRecipe>` | 登録しようとしているレシピのリスト |
 | `isAsync` | `Boolean` | 非同期スレッドからの呼び出しかどうか (5.2.0 以降) |
 
-`registererMeta()` を呼び出すと、レシピを登録したプラグインの `PluginMeta` を取得できます。
-CustomCrafterAPI 自身が登録した場合は `null` を返します (5.2.0 以降)。
-
 ```kotlin
 class RecipeRegisterListener : Listener {
     @EventHandler
     fun onRegister(event: RegisterCustomRecipeEvent) {
         event.recipes.forEach { recipe ->
             println("レシピ登録: ${recipe.name}")
-        }
-
-        // 登録元プラグインを確認する例
-        val registerer = event.registererMeta()
-        if (registerer != null) {
-            println("登録元: ${registerer.name}")
         }
     }
 }

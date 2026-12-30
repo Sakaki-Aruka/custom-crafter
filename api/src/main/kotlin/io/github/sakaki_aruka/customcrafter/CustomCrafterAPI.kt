@@ -12,7 +12,6 @@ import io.github.sakaki_aruka.customcrafter.ui.AllCandidateUIDesigner.Companion.
 import io.github.sakaki_aruka.customcrafter.ui.CraftUIDesigner.Companion.bake
 import org.bukkit.Material
 import org.bukkit.block.Block
-import org.bukkit.plugin.java.JavaPlugin
 import java.util.Collections
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
@@ -492,14 +491,13 @@ object CustomCrafterAPI {
      * none of [recipes] is registered and the event is not fired.
      *
      * ```kotlin
-     * val result: ValidationResult = CustomCrafterAPI.registerRecipe(listOf(recipe), plugin)
+     * val result: ValidationResult = CustomCrafterAPI.registerRecipe(listOf(recipe))
      * if (!result.isValid) {
-     *     result.reasons.forEach { plugin.logger.warning(it.message) }
+     *     result.messages().forEach { println(it) }
      * }
      * ```
      *
      * @param[recipes] Recipes to register
-     * @param[plugin] Plugin instance registering the recipes. Only passed to [RegisterCustomRecipeEvent].
      * @param[calledAsync] Called from async processing or not. (Default = false)
      * @return[ValidationResult] [ValidationResult.Valid] if registered. Otherwise every violation found,
      *   including the case where [recipes] is empty.
@@ -508,7 +506,6 @@ object CustomCrafterAPI {
     @JvmOverloads
     fun registerRecipe(
         recipes: List<CRecipe>,
-        plugin: JavaPlugin = CustomCrafter.getInstance(),
         calledAsync: Boolean = false
     ): ValidationResult {
         if (recipes.isEmpty()) {
@@ -533,7 +530,7 @@ object CustomCrafterAPI {
             }
         }
 
-        RegisterCustomRecipeEvent(recipes.toList(), plugin.pluginMeta, calledAsync).callEvent()
+        RegisterCustomRecipeEvent(recipes.toList(), calledAsync).callEvent()
         return ValidationResult.Valid
     }
 
