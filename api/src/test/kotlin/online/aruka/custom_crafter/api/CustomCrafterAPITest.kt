@@ -1,10 +1,13 @@
 package online.aruka.custom_crafter.api
 
+import online.aruka.custom_crafter.api.assertInvalid
+import online.aruka.custom_crafter.api.assertValid
 import io.github.sakaki_aruka.customcrafter.CustomCrafterAPI
 import io.github.sakaki_aruka.customcrafter.matter.CMatter
 import io.github.sakaki_aruka.customcrafter.matter.CMatterImpl
 import io.github.sakaki_aruka.customcrafter.recipe.CRecipe
 import io.github.sakaki_aruka.customcrafter.recipe.CRecipeImpl
+import io.github.sakaki_aruka.customcrafter.ui.AllCandidateUIDesigner
 import io.github.sakaki_aruka.customcrafter.ui.CraftUIDesigner
 import io.github.sakaki_aruka.customcrafter.recipe.CoordinateComponent
 import io.github.sakaki_aruka.customcrafter.util.Converter.toComponent
@@ -16,7 +19,6 @@ import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.Assertions.assertTrue
-import org.junit.jupiter.api.assertDoesNotThrow
 import org.junit.jupiter.api.assertThrows
 import org.mockbukkit.mockbukkit.MockBukkit
 import org.mockbukkit.mockbukkit.ServerMock
@@ -100,14 +102,44 @@ internal object CustomCrafterAPITest {
             }
         }
 
-        CustomCrafterAPI.setCraftUIDesigner(anonymous)
+        assertValid(CustomCrafterAPI.setCraftUIDesigner(anonymous))
 
         val nullContext = CraftUIDesigner.Context()
         assertTrue((0..<54).filter { it % 9 > 5 }.map { CoordinateComponent.fromIndex(it) }
             .containsAll(CustomCrafterAPI.getCraftUIDesigner().blankSlots(nullContext).keys)
         )
 
-        CustomCrafterAPI.setCraftUIDesigner(CustomCrafterAPI.DEFAULT_CRAFT_UI_DESIGNER)
+        assertValid(CustomCrafterAPI.setCraftUIDesigner(CustomCrafterAPI.DEFAULT_CRAFT_UI_DESIGNER))
+    }
+
+    @Test
+    fun invalidCraftUIDesignerIsNotSet() {
+        val noBlankSlots = object : CraftUIDesigner {
+            override fun title(context: CraftUIDesigner.Context): Component = "".toComponent()
+
+            override fun makeButton(context: CraftUIDesigner.Context): Pair<CoordinateComponent, ItemStack> {
+                return CoordinateComponent.fromIndex(35) to ItemStack.of(Material.STONE)
+            }
+
+            override fun blankSlots(context: CraftUIDesigner.Context): Map<CoordinateComponent, ItemStack> {
+                return emptyMap()
+            }
+        }
+        val before: CraftUIDesigner = CustomCrafterAPI.getCraftUIDesigner()
+
+        assertInvalid<IllegalStateException>(CustomCrafterAPI.setCraftUIDesigner(noBlankSlots))
+        assertTrue(CustomCrafterAPI.getCraftUIDesigner() === before)
+    }
+
+    @Test
+    fun invalidAllCandidateUIDesignerIsNotSet() {
+        val noRecipeSlots = object : AllCandidateUIDesigner {
+            override fun recipeSlots(context: AllCandidateUIDesigner.Context): Set<CoordinateComponent> = emptySet()
+        }
+        val before: AllCandidateUIDesigner = CustomCrafterAPI.getAllCandidateUIDesigner()
+
+        assertInvalid<IllegalStateException>(CustomCrafterAPI.setAllCandidateUIDesigner(noRecipeSlots))
+        assertTrue(CustomCrafterAPI.getAllCandidateUIDesigner() === before)
     }
 
     private fun registerFiftyRecipes() {
@@ -115,7 +147,7 @@ internal object CustomCrafterAPITest {
             CoordinateComponent(0, 0) to CMatterImpl.of(Material.STONE)
         )
         val recipes: List<CRecipe> = (0..<50).map { t -> CRecipeImpl(t.toString(), items, CRecipe.Type.SHAPED) }
-        CustomCrafterAPI.registerRecipe(recipes, plugin)
+        assertValid(CustomCrafterAPI.registerRecipe(recipes, plugin))
     }
 
     @Test
@@ -123,6 +155,23 @@ internal object CustomCrafterAPITest {
         registerFiftyRecipes()
         assertEquals(50, CustomCrafterAPI.getRecipes().size)
         CustomCrafterAPI.unregisterAllRecipes()
+    }
+
+    @Test
+    fun registerRecipeRegistersNothingWhenAnyRecipeIsInvalid() {
+        val items: Map<CoordinateComponent, CMatter> = mapOf(
+            CoordinateComponent(0, 0) to CMatterImpl.of(Material.STONE)
+        )
+        val valid = CRecipeImpl("valid", items, CRecipe.Type.SHAPED)
+        val invalid = CRecipeImpl("invalid", emptyMap(), CRecipe.Type.SHAPED)
+
+        assertInvalid<IllegalStateException>(CustomCrafterAPI.registerRecipe(listOf(valid, invalid), plugin))
+        assertEquals(0, CustomCrafterAPI.getRecipes().size)
+    }
+
+    @Test
+    fun registerRecipeRejectsEmptyList() {
+        assertInvalid<IllegalArgumentException>(CustomCrafterAPI.registerRecipe(emptyList(), plugin))
     }
 
     @Test
@@ -136,13 +185,13 @@ internal object CustomCrafterAPITest {
         val space0 = CRecipeImpl("abc", items, CRecipe.Type.SHAPED)
         val space1 = CRecipeImpl("a b c", items, CRecipe.Type.SHAPED)
 
-        assertDoesNotThrow { CustomCrafterAPI.registerRecipe(listOf(same0, same1), plugin) }
-        assertDoesNotThrow { CustomCrafterAPI.registerRecipe(listOf(space0, space1), plugin) }
+        assertValid(CustomCrafterAPI.registerRecipe(listOf(same0, same1), plugin))
+        assertValid(CustomCrafterAPI.registerRecipe(listOf(space0, space1), plugin))
         assertEquals(4, CustomCrafterAPI.getRecipes().size)
         assertEquals(2, CustomCrafterAPI.getRegisteredRecipeFromName("0").size)
 
         // duplicates of already registered names are also accepted
-        assertDoesNotThrow { CustomCrafterAPI.registerRecipe(listOf(same0), plugin) }
+        assertValid(CustomCrafterAPI.registerRecipe(listOf(same0), plugin))
         assertEquals(3, CustomCrafterAPI.getRegisteredRecipeFromName("0").size)
         CustomCrafterAPI.unregisterAllRecipes()
     }

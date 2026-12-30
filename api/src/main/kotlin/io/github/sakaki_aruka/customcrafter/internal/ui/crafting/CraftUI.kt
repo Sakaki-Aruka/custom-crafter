@@ -1,5 +1,7 @@
 package io.github.sakaki_aruka.customcrafter.internal.ui.crafting
 
+import io.github.sakaki_aruka.customcrafter.util.joinedMessages
+import io.github.sakaki_aruka.customcrafter.util.ValidationResult
 import io.github.sakaki_aruka.customcrafter.CustomCrafterAPI
 import io.github.sakaki_aruka.customcrafter.event.CreateCustomItemEvent
 import io.github.sakaki_aruka.customcrafter.event.failure.CraftInputInterruptEvent
@@ -58,7 +60,10 @@ internal class CraftUI(
         val designContext = CraftUIDesigner.Context(player = caller)
         bakedDesigner = baked ?: CustomCrafterAPI.getCraftUIDesigner().bake(designContext)
 
-        bakedDesigner.isValid()
+        val validation: ValidationResult = bakedDesigner.validate()
+        if (!validation.isValid) {
+            throw IllegalArgumentException(validation.joinedMessages())
+        }
 
         inventory = Bukkit.createInventory(
             this,

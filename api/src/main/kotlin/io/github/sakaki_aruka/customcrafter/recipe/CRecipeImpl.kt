@@ -1,7 +1,9 @@
 package io.github.sakaki_aruka.customcrafter.recipe
 
+import io.github.sakaki_aruka.customcrafter.debug.Explainer
 import io.github.sakaki_aruka.customcrafter.matter.CMatter
 import io.github.sakaki_aruka.customcrafter.result.ResultSupplier
+import io.github.sakaki_aruka.customcrafter.util.ValidationResult
 
 /**
  * A default [CRecipe] implementation class.
@@ -30,7 +32,6 @@ open class CRecipeImpl @JvmOverloads constructor(
          * @param[results] A [ResultSupplier] list. (default = null)
          * @return[CRecipeImpl] A shapeless recipe
          * @throws[IllegalArgumentException] Throws if [items] size is out of the range (1 ~ 36).
-         * @throws[IllegalStateException] Throws if built recipe is invalid.
          * @since 5.0.14
          */
         @JvmStatic
@@ -40,7 +41,8 @@ open class CRecipeImpl @JvmOverloads constructor(
             items: List<CMatter>,
             predicates: List<CRecipePredicate>? = null,
             results: List<ResultSupplier>? = null,
-        ): CRecipeImpl {
+            explainer: Explainer? = null,
+        ): CRecipeImpl? {
             if (items.isEmpty() || items.size > 36) {
                 throw IllegalArgumentException("'items' size must be in range of 1 to 36.")
             }
@@ -55,7 +57,13 @@ open class CRecipeImpl @JvmOverloads constructor(
                 predicates = predicates,
                 results = results,
             )
-            recipe.isValidRecipe()
+            val validation: ValidationResult = recipe.validate()
+            if (!validation.isValid) {
+                validation.reasons.forEach { reason ->
+                    explainer?.write(Explainer.Log.warn(reason.message.orEmpty()))
+                }
+                return null
+            }
             return recipe
         }
     }

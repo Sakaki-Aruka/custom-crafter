@@ -177,7 +177,7 @@ internal object SearchTest {
         // # #
         // ###
         // # = STONE
-        val recipe = CRecipeImpl.shapeless("", List(9) {stone})
+        val recipe = CRecipeImpl.shapeless("", List(9) {stone})!!
 
         val ui = CraftUI()
         for (c in CoordinateComponent.square(3)) {
@@ -639,7 +639,7 @@ internal object SearchTest {
         // Recipe: GLOWSTONE_DUST + SWEET_BERRIES → GLOW_BERRIES
         val glowstone = CMatterImpl.single(Material.GLOWSTONE_DUST)
         val berry = CMatterImpl.single(Material.SWEET_BERRIES)
-        val recipe = CRecipeImpl.shapeless("glow berry recipe", listOf(glowstone, berry))
+        val recipe = CRecipeImpl.shapeless("glow berry recipe", listOf(glowstone, berry))!!
 
         val ui = CraftUI()
         ui.inventory.setItem(0, ItemStack.of(Material.GLOWSTONE_DUST))
@@ -661,7 +661,7 @@ internal object SearchTest {
         // The SWEET_BERRIES slot gets no valid candidate → must return no match.
         val glowstone = CMatterImpl.single(Material.GLOWSTONE_DUST)
         val berry = CMatterImpl.single(Material.SWEET_BERRIES)
-        val recipe = CRecipeImpl.shapeless("glow berry recipe", listOf(glowstone, berry))
+        val recipe = CRecipeImpl.shapeless("glow berry recipe", listOf(glowstone, berry))!!
 
         val ui = CraftUI()
         ui.inventory.setItem(0, ItemStack.of(Material.GLOWSTONE_DUST))
@@ -681,7 +681,7 @@ internal object SearchTest {
         // Neither input satisfies any recipe matter.
         val glowstone = CMatterImpl.single(Material.GLOWSTONE_DUST)
         val berry = CMatterImpl.single(Material.SWEET_BERRIES)
-        val recipe = CRecipeImpl.shapeless("glow berry recipe", listOf(glowstone, berry))
+        val recipe = CRecipeImpl.shapeless("glow berry recipe", listOf(glowstone, berry))!!
 
         val ui = CraftUI()
         ui.inventory.setItem(0, ItemStack.of(Material.GLOW_BERRIES))
@@ -701,7 +701,7 @@ internal object SearchTest {
         // SWEET_BERRIES + GLOW_BERRIES: GLOWSTONE_DUST slot has no valid candidate.
         val glowstone = CMatterImpl.single(Material.GLOWSTONE_DUST)
         val berry = CMatterImpl.single(Material.SWEET_BERRIES)
-        val recipe = CRecipeImpl.shapeless("glow berry recipe", listOf(glowstone, berry))
+        val recipe = CRecipeImpl.shapeless("glow berry recipe", listOf(glowstone, berry))!!
 
         val ui = CraftUI()
         ui.inventory.setItem(0, ItemStack.of(Material.SWEET_BERRIES))
@@ -722,7 +722,7 @@ internal object SearchTest {
         val slimeBall = CMatterImpl.single(Material.SLIME_BALL)
         val sand = CMatterImpl.single(Material.SAND)
         val gravel = CMatterImpl.single(Material.GRAVEL)
-        val recipe = CRecipeImpl.shapeless("3-matter recipe", listOf(slimeBall, sand, gravel))
+        val recipe = CRecipeImpl.shapeless("3-matter recipe", listOf(slimeBall, sand, gravel))!!
 
         val ui = CraftUI()
         ui.inventory.setItem(0, ItemStack.of(Material.GRAVEL))

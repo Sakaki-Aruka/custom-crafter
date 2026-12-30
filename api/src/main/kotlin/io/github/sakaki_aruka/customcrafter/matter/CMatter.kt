@@ -2,6 +2,7 @@ package io.github.sakaki_aruka.customcrafter.matter
 
 import io.github.sakaki_aruka.customcrafter.recipe.CRecipe
 import org.bukkit.Material
+import io.github.sakaki_aruka.customcrafter.util.ValidationResult
 
 /**
  * This interface's implementing types can be used as materials for [CRecipe].
@@ -38,22 +39,29 @@ interface CMatter {
      * ```kotlin
      * // (Usage)
      * val matter: CMatter = ~~~
-     * matter.isValidMatter()
+     * val result: ValidationResult = matter.validate()
+     * if (!result.isValid) {
+     *     println("invalid matter found.")
+     * }
      * ```
      *
-     * This is called from [CRecipe.isValidRecipe].
+     * This is called from [CRecipe.validate].
      *
-     * @throws[IllegalStateException] If this matter is invalid
-     * @since 5.0.15
+     * @return[ValidationResult] Every violation found, or [ValidationResult.Valid]
+     * @since 5.5.0
      */
-    fun isValidMatter() {
+    fun validate(): ValidationResult {
+        val reasons: MutableList<Exception> = mutableListOf()
         if (this.candidate.isEmpty()) {
-            throw IllegalStateException("'candidate' must contain correct materials at least one.")
-        } else if (this.candidate.any { m -> m.isAir || !m.isItem }) {
-            throw IllegalStateException("'candidate' not allowed to contain materials that are 'Material#isAir' or '!Material#isItem'.")
-        } else if (this.amount < 1) {
-            throw IllegalStateException("'amount' must be 1 or more.")
+            reasons.add(IllegalStateException("[CMatter#validate] 'candidate' must contain correct materials at least one."))
         }
+        if (this.candidate.any { m -> m.isAir || !m.isItem }) {
+            reasons.add(IllegalStateException("[CMatter#validate] 'candidate' not allowed to contain materials that are 'Material#isAir' or '!Material#isItem'."))
+        }
+        if (this.amount < 1) {
+            reasons.add(IllegalStateException("[CMatter#validate] 'amount' must be 1 or more."))
+        }
+        return ValidationResult.of(reasons)
     }
 
     /**

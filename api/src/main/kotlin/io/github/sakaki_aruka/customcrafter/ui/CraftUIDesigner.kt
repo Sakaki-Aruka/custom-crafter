@@ -1,5 +1,6 @@
 package io.github.sakaki_aruka.customcrafter.ui
 
+import io.github.sakaki_aruka.customcrafter.util.ValidationResult
 import io.github.sakaki_aruka.customcrafter.recipe.CoordinateComponent
 import io.github.sakaki_aruka.customcrafter.util.Converter.toComponent
 import net.kyori.adventure.text.Component
@@ -179,16 +180,19 @@ interface CraftUIDesigner {
         /**
          * Validates this baked designer.
          *
-         * @throws[IllegalStateException] If this baked designer is invalid
-         * @since 5.0.16
+         * CraftSlots must be a 6x6 square, and [blankSlots] must not contain any 'Material#isAir' icons.
+         *
+         * @return[ValidationResult] Every violation found, or [ValidationResult.Valid]
+         * @since 5.5.0
          */
-        fun isValid() {
+        fun validate(): ValidationResult {
+            val reasons: MutableList<Exception> = mutableListOf()
             val craftSlots: List<CoordinateComponent> = craftSlots()
-            val leftTop: Int = craftSlots.minBy { it.toIndex() }.toIndex()
+            val leftTop: Int = craftSlots.minOfOrNull { it.toIndex() } ?: 0
 
             if (craftSlots.size != 36
                 || !CoordinateComponent.squareFill(6).containsAll(craftSlots.map { CoordinateComponent.fromIndex(it.toIndex() - leftTop) })) {
-                throw IllegalStateException(
+                reasons.add(IllegalStateException(
                     """
 
                         CraftSlots must be 36 size and 6x6 square.
@@ -199,12 +203,14 @@ interface CraftUIDesigner {
                             + CoordinateComponent.getComponentsShapeString(
                         (0..<54).map { CoordinateComponent.fromIndex(it) }
                             .minus(craftSlots.toSet()))
-                )
+                ))
             }
 
             if (blankSlots.values.any { it.type.isAir }) {
-                throw IllegalStateException("'blankSlots' must not contain any 'Material#isAir' icons.")
+                reasons.add(IllegalStateException("'blankSlots' must not contain any 'Material#isAir' icons."))
             }
+
+            return ValidationResult.of(reasons)
         }
     }
 }

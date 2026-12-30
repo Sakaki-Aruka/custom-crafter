@@ -2,6 +2,8 @@ package io.github.sakaki_aruka.customcrafter.recipe
 
 import io.github.sakaki_aruka.customcrafter.matter.CMatter
 import io.github.sakaki_aruka.customcrafter.result.ResultSupplier
+import io.github.sakaki_aruka.customcrafter.util.ValidationResult
+import io.github.sakaki_aruka.customcrafter.util.joinedMessages
 
 /**
  * Implementation of [CRecipe].
@@ -48,7 +50,7 @@ open class ShapelessGroupRecipe @JvmOverloads constructor(
          * @param[items] Coordinate and CMatter mapping
          * @param[missingGroups] Set of [MatchGroup]s already created
          * @throws[IllegalArgumentException] If the resulting set is invalid.
-         * @see[ShapelessGroupRecipe.isValidGroups]
+         * @see[ShapelessGroupRecipe.validateGroups]
          * @return[Set] A [MatchGroup] set usable for [ShapelessGroupRecipe.groups]
          * @since 5.3.0
          */
@@ -63,14 +65,15 @@ open class ShapelessGroupRecipe @JvmOverloads constructor(
                 result.add(MatchGroup.mandatory(c))
             }
 
-            isValidGroups(result, items)
+            val validation: ValidationResult = validateGroups(result, items)
+            if (!validation.isValid) {
+                throw IllegalArgumentException(validation.joinedMessages())
+            }
             return result
         }
 
         /**
          * Validates the specified group set against the items mapping.
-         *
-         * If those are invalid, throws an exception that includes error messages.
          *
          * - Every [MatchGroup.members] coordinate must exist as a key in [items].
          * - No coordinate may belong to more than one group.
@@ -78,14 +81,14 @@ open class ShapelessGroupRecipe @JvmOverloads constructor(
          *
          * @param[groups] Set of [MatchGroup]
          * @param[items] Item mapping on [ShapelessGroupRecipe]
-         * @throws[IllegalArgumentException] If [groups] and [items] are inconsistent
-         * @since 5.3.0
+         * @return[ValidationResult] Every violation found, or [ValidationResult.Valid]
+         * @since 5.5.0
          */
         @JvmStatic
-        fun isValidGroups(
+        fun validateGroups(
             groups: Set<MatchGroup>,
             items: Map<CoordinateComponent, CMatter>
-        ) {
+        ): ValidationResult {
             val counts: MutableMap<CoordinateComponent, Int> = mutableMapOf()
             for (group in groups) {
                 for (c in group.members) {
@@ -93,48 +96,31 @@ open class ShapelessGroupRecipe @JvmOverloads constructor(
                 }
             }
 
-            if (!items.keys.containsAll(counts.keys)) {
-                val builder = StringBuilder(
-                    "All CoordinateComponents included in the members of 'groups' must exist as keys in 'items'.${System.lineSeparator()}"
-                )
-                for (notContained in counts.keys - items.keys) {
-                    builder.append("  'items' not contains: $notContained ${System.lineSeparator()}")
-                }
-                throw IllegalArgumentException(builder.toString())
-            } else if (counts.values.any { it > 1 }) {
-                val builder = StringBuilder()
-                builder.append("A coordinate is not allowed to belong to more than one group. ${System.lineSeparator()}")
-                for ((c, count) in counts.filter { (_, n) -> n > 1 }) {
-                    builder.append("  duplicated: (${c.x}, ${c.y}), times: $count ${System.lineSeparator()}")
-                }
-                throw IllegalArgumentException(builder.toString())
-            } else if (!counts.keys.containsAll(items.keys)) {
-                val builder = StringBuilder("Every coordinate in 'items' must belong to exactly one group. ${System.lineSeparator()}")
-                for ((x, y) in items.keys - counts.keys) {
-                    builder.append("  not covered: ($x, $y) ${System.lineSeparator()}")
-                }
-                throw IllegalArgumentException(builder.toString())
+            val reasons: MutableList<Exception> = mutableListOf()
+            for (notContained in counts.keys - items.keys) {
+                reasons.add(IllegalArgumentException("[ShapelessGroupRecipe.validateGroups] All CoordinateComponents included in the members of 'groups' must exist as keys in 'items'. 'items' not contains: $notContained"))
             }
+
+            for ((c, count) in counts.filter { (_, n) -> n > 1 }) {
+                reasons.add(IllegalArgumentException("[ShapelessGroupRecipe.validateGroups] A coordinate is not allowed to belong to more than one group. duplicated: (${c.x}, ${c.y}), times: $count"))
+            }
+
+            for ((x, y) in items.keys - counts.keys) {
+                reasons.add(IllegalArgumentException("[ShapelessGroupRecipe.validateGroups] Every coordinate in 'items' must belong to exactly one group. not covered: ($x, $y)"))
+            }
+
+            return ValidationResult.of(reasons)
         }
     }
 
-    override fun isValidRecipe() {
-        if (this.items.isEmpty() || this.items.size > 36) {
-            throw IllegalStateException("'items' must contain 1 to 36 valid CMatters.")
-        }
-
-        val builder = StringBuilder()
-        for ((c, matter) in this.items.entries) {
-            try {
-                matter.isValidMatter()
-            } catch (t: IllegalStateException) {
-                builder.append("[items] x: ${c.x}, y: ${c.y}, ${t.message} ${System.lineSeparator()}")
-            }
-        }
-        if (builder.isNotEmpty()) {
-            throw IllegalStateException(builder.toString())
-        }
-
-        isValidGroups(this.groups, this.items)
+    /**
+     * @return[ValidationResult] Every violation found, or [ValidationResult.Valid]
+     * @see[CRecipe.validate]
+     * @since 5.5.0
+     */
+    override fun validate(): ValidationResult {
+        val reasons: List<Exception> = super<CRecipe>.validate().reasons +
+                validateGroups(this.groups, this.items).reasons
+        return ValidationResult.of(reasons)
     }
 }

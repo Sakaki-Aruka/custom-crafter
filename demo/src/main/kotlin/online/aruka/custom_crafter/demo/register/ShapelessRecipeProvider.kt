@@ -33,7 +33,7 @@ object ShapelessRecipeProvider {
             results = listOf(
                 ResultSupplier.timesSingle(ItemStack.of(Material.GLOW_BERRIES))
             )
-        )
+        )!!
     }
 
     fun infinityIronBlockExtract(): CRecipe {
@@ -63,7 +63,7 @@ object ShapelessRecipeProvider {
             name = "infinity iron block extract recipe",
             items = listOf(infinityIronBlock),
             results = listOf(supplier)
-        )
+        )!!
     }
 
     fun extractPotion(): CRecipe {
@@ -91,6 +91,6 @@ object ShapelessRecipeProvider {
             name = "potion effect extractor recipe",
             items = listOf(potion),
             results = listOf(supplier, extractor)
-        )
+        )!!
     }
 }

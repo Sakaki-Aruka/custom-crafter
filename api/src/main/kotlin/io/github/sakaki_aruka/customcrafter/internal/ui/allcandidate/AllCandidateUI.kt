@@ -51,14 +51,7 @@ internal class AllCandidateUI(
         }, InternalAPI.executor)
             .completeOnTimeout(AllCandidateUIDesigner.BAKED_DEFAULT, 50, TimeUnit.MILLISECONDS)
             .get()
-            .let {
-                try {
-                    it.isValid()
-                    it
-                } catch (_: IllegalStateException) {
-                    AllCandidateUIDesigner.BAKED_DEFAULT
-                }
-            }
+            .let { if (it.validate().isValid) it else AllCandidateUIDesigner.BAKED_DEFAULT }
 
     private val inventory: Inventory = Bukkit.createInventory(
         this,

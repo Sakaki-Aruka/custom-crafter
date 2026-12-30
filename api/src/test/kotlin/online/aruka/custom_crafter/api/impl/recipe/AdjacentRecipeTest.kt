@@ -1,5 +1,7 @@
 package online.aruka.custom_crafter.api.impl.recipe
 
+import online.aruka.custom_crafter.api.assertInvalid
+import online.aruka.custom_crafter.api.assertValid
 import io.github.sakaki_aruka.customcrafter.matter.CMatter
 import io.github.sakaki_aruka.customcrafter.recipe.CRecipePredicate
 import io.github.sakaki_aruka.customcrafter.objects.CraftView
@@ -13,8 +15,6 @@ import org.bukkit.inventory.ItemStack
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
-import org.junit.jupiter.api.assertDoesNotThrow
-import org.junit.jupiter.api.assertThrows
 import org.mockbukkit.mockbukkit.MockBukkit
 import org.mockbukkit.mockbukkit.ServerMock
 import org.mockbukkit.mockbukkit.world.WorldMock
@@ -193,13 +193,13 @@ object AdjacentRecipeTest {
     @Test
     fun isValidRecipeRejectsSingleItemTest() {
         val recipe = AdjacentRecipe("test", listOf(stone()))
-        assertThrows<IllegalArgumentException> { recipe.isValidRecipe() }
+        assertInvalid<IllegalArgumentException>(recipe.validate())
     }
 
     @Test
     fun isValidRecipeAcceptsTwoItemsTest() {
         val recipe = AdjacentRecipe("test", listOf(stone(), stone()))
-        assertDoesNotThrow { recipe.isValidRecipe() }
+        assertValid(recipe.validate())
     }
 
     // -------------------------------------------------------------------------

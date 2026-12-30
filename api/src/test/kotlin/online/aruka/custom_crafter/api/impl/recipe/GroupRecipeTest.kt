@@ -1,5 +1,7 @@
 package online.aruka.custom_crafter.api.impl.recipe
 
+import online.aruka.custom_crafter.api.assertInvalid
+import online.aruka.custom_crafter.api.assertValid
 import io.github.sakaki_aruka.customcrafter.matter.CMatter
 import io.github.sakaki_aruka.customcrafter.recipe.CRecipe
 import io.github.sakaki_aruka.customcrafter.objects.CraftView
@@ -12,7 +14,6 @@ import org.bukkit.inventory.ItemStack
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
-import org.junit.jupiter.api.assertDoesNotThrow
 import org.junit.jupiter.api.assertThrows
 import org.mockbukkit.mockbukkit.MockBukkit
 import org.mockbukkit.mockbukkit.ServerMock
@@ -106,28 +107,23 @@ object GroupRecipeTest {
 
     @Test
     fun contextIsValidGroupsDetectEmptyTest() {
-        assertDoesNotThrow {
-            GroupRecipe.Context.isValidGroups(
+        assertValid(GroupRecipe.Context.validateGroups(
                 groups = emptySet(),
                 items = emptyMap()
-            )
-        }
+            ))
     }
 
     @Test
     fun contextIsValidGroupsDetectContainEmptyMembersTest() {
-        assertThrows<IllegalArgumentException> {
-            GroupRecipe.Context.isValidGroups(
+        assertInvalid<IllegalArgumentException>(GroupRecipe.Context.validateGroups(
                 groups = setOf(GroupRecipe.Context(members = emptySet(), min = 1)),
                 items = mapOf()
-            )
-        }
+            ))
     }
 
     @Test
     fun contextIsValidGroupsDetectItemsNotAllMembersContainedTest() {
-        assertThrows<IllegalArgumentException> {
-            GroupRecipe.Context.isValidGroups(
+        assertInvalid<IllegalArgumentException>(GroupRecipe.Context.validateGroups(
                 groups = setOf(GroupRecipe.Context.of(
                     members = setOf(
                         CoordinateComponent(0, 0),
@@ -138,14 +134,12 @@ object GroupRecipeTest {
                 items = mapOf(
                     CoordinateComponent(0, 1) to CMatterImpl.of(Material.STONE),
                 )
-            )
-        }
+            ))
     }
 
     @Test
     fun contextIsValidGroupsDetectContextMembersDuplicateTest() {
-        assertThrows<IllegalArgumentException> {
-            GroupRecipe.Context.isValidGroups(
+        assertInvalid<IllegalArgumentException>(GroupRecipe.Context.validateGroups(
                 groups = setOf(
                     GroupRecipe.Context.of(
                         members = setOf(
@@ -162,8 +156,7 @@ object GroupRecipeTest {
                 items = mapOf(
                     CoordinateComponent(0, 0) to CMatterImpl.of(Material.STONE),
                 )
-            )
-        }
+            ))
     }
 
     @Test
@@ -189,7 +182,7 @@ object GroupRecipeTest {
             CoordinateComponent(0, 2) to CMatterImpl.of(Material.STONE)
         )
 
-        assertThrows<IllegalArgumentException> { GroupRecipe.Context.isValidGroups(groups, items) }
+        assertInvalid<IllegalArgumentException>(GroupRecipe.Context.validateGroups(groups, items))
     }
 
     @Test
@@ -215,7 +208,7 @@ object GroupRecipeTest {
             CoordinateComponent(0, 2) to stoneAir
         )
 
-        assertThrows<IllegalArgumentException> { GroupRecipe.Context.isValidGroups(groups, items) }
+        assertInvalid<IllegalArgumentException>(GroupRecipe.Context.validateGroups(groups, items))
     }
 
     private fun marbleRecipe(): CRecipe {
@@ -404,5 +397,16 @@ object GroupRecipeTest {
 
         assertEquals(4, recipe.requiresInputItemAmountMin())
         assertEquals(6, recipe.requiresInputItemAmountMax())
+    }
+
+    @Test
+    fun validateDetectsInvalidMatterInItemsTest() {
+        val noAmount = CMatterImpl(name = "", candidate = setOf(Material.STONE), amount = 0)
+        val recipe = GroupRecipe(
+            name = "",
+            items = mapOf(CoordinateComponent(0, 0) to noAmount),
+            groups = emptySet()
+        )
+        assertInvalid<IllegalStateException>(recipe.validate())
     }
 }

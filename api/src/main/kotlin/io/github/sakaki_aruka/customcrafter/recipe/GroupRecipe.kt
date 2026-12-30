@@ -7,6 +7,8 @@ import io.github.sakaki_aruka.customcrafter.matter.CMatterImpl
 import org.bukkit.Material
 import org.bukkit.inventory.ItemStack
 import java.util.UUID
+import io.github.sakaki_aruka.customcrafter.util.ValidationResult
+import io.github.sakaki_aruka.customcrafter.util.joinedMessages
 
 /**
  * Implementation of [CRecipe].
@@ -70,12 +72,12 @@ open class GroupRecipe @JvmOverloads constructor(
          *
          * [missingGroups] is a collection of already created Context s; any Contexts for coordinates that are not included will be created with default settings and grouped into a single collection.
          *
-         * If invalid state Context found from a specified set, throws an exception.
+         * If the resulting set is invalid, throws an exception.
          *
          * @param[items] Coordinate and CMatter mapping
          * @param[missingGroups] Set of GroupRecipe.Context what have already created
-         * @throws[IllegalStateException] If a specified set contains invalid state Context.
-         * @see[GroupRecipe.Context.isValidGroups]
+         * @throws[IllegalArgumentException] If the resulting set is invalid.
+         * @see[GroupRecipe.Context.validateGroups]
          * @return[Set] A GroupRecipe.Context set what can use for GroupRecipe#groups
          * @since 5.0.15
          */
@@ -90,7 +92,10 @@ open class GroupRecipe @JvmOverloads constructor(
                 result.add(Context.default(c))
             }
 
-            Context.isValidGroups(result, items)
+            val validation: ValidationResult = Context.validateGroups(result, items)
+            if (!validation.isValid) {
+                throw IllegalArgumentException(validation.joinedMessages())
+            }
             return result
         }
 
@@ -206,22 +211,23 @@ open class GroupRecipe @JvmOverloads constructor(
             /**
              * Validates the specified context set against the items mapping.
              *
-             * If those are invalid, throws an exception that includes error messages.
-             *
              * @param[groups] Set of [GroupRecipe.Context]
              * @param[items] Item mapping on GroupRecipe
-             * @throws[IllegalArgumentException] If [groups] and [items] are inconsistent
-             * @since 5.0.15
+             * @return[ValidationResult] Violations found, or [ValidationResult.Valid]
+             * @since 5.5.0
              */
             @JvmStatic
-            fun isValidGroups(
+            fun validateGroups(
                 groups: Set<Context>,
                 items: Map<CoordinateComponent, CMatter>
-            ) {
+            ): ValidationResult {
                 if (groups.isEmpty()) {
-                    return
-                } else if (groups.any { it.members.isEmpty() }) {
-                    throw IllegalArgumentException("'GroupRecipe.Context' must contains any coordinates.")
+                    return ValidationResult.Valid
+                }
+
+                val reasons: MutableList<Exception> = mutableListOf()
+                if (groups.any { it.members.isEmpty() }) {
+                    reasons.add(IllegalArgumentException("[GroupRecipe.Context.validateGroups] 'GroupRecipe.Context' must contains any coordinates."))
                 }
 
                 val counts: MutableMap<CoordinateComponent, Int> = mutableMapOf()
@@ -231,19 +237,17 @@ open class GroupRecipe @JvmOverloads constructor(
                     }
                 }
 
-                if (!items.keys.containsAll(counts.keys)) {
-                    val builder = StringBuilder("All CoordinateComponents included in the members of the Context in 'groups' must exist as keys in 'items'.${System.lineSeparator()}")
-                    for (notContained in counts.keys - items.keys) {
-                        builder.append("  'items' not contains: $notContained ${System.lineSeparator()}")
-                    }
-                    throw IllegalArgumentException(builder.toString())
-                } else if (counts.values.any { it > 1 }) {
-                    val builder = StringBuilder()
-                    builder.append("GroupRecipe.Context is not allowed to contain duplicate coordinates. ${System.lineSeparator()}")
-                    for ((c, count) in counts.filter { (_, c) -> c > 1 }) {
-                        builder.append("  duplicated: (${c.x}, ${c.y}), times: $count ${System.lineSeparator()}")
-                    }
-                    throw IllegalArgumentException(builder.toString())
+                for (notContained in counts.keys - items.keys) {
+                    reasons.add(IllegalArgumentException("[GroupRecipe.Context.validateGroups] All CoordinateComponents included in the members of the Context in 'groups' must exist as keys in 'items'. 'items' not contains: $notContained"))
+                }
+
+                for ((c, count) in counts.filter { (_, count) -> count > 1 }) {
+                    reasons.add(IllegalArgumentException("[GroupRecipe.Context.validateGroups] GroupRecipe.Context is not allowed to contain duplicate coordinates. duplicated: (${c.x}, ${c.y}), times: $count"))
+                }
+
+                // The checks below look up every member in 'items', so they need a consistent structure.
+                if (reasons.isNotEmpty()) {
+                    return ValidationResult.of(reasons)
                 }
 
                 for (ctx in groups) {
@@ -251,15 +255,17 @@ open class GroupRecipe @JvmOverloads constructor(
                         items.getValue(c).candidate.any { m -> m.isAir }
                     }
                     if (airContainableCount < ctx.members.size - ctx.min) {
-                        throw IllegalArgumentException("There are not enough CMatters that are Air-Containable. (Required: ${ctx.members.size - ctx.min}, Provided: ${airContainableCount})")
+                        reasons.add(IllegalArgumentException("[GroupRecipe.Context.validateGroups] There are not enough CMatters that are Air-Containable. (Required: ${ctx.members.size - ctx.min}, Provided: ${airContainableCount})"))
                     }
                 }
 
                 val minCoordinate: CoordinateComponent = items.entries.minBy { (c, _) -> c.toIndex() }.key
 
                 if (items.getValue(minCoordinate).candidate.any { it.isAir }) {
-                    throw IllegalArgumentException("The GroupRecipe.Matter with the smallest CoordinateComponent#toIndex in the recipe cannot have an element in candidate that satisfies Material#isAir.")
+                    reasons.add(IllegalArgumentException("[GroupRecipe.Context.validateGroups] The GroupRecipe.Matter with the smallest CoordinateComponent#toIndex in the recipe cannot have an element in candidate that satisfies Material#isAir."))
                 }
+
+                return ValidationResult.of(reasons)
             }
         }
     }
@@ -285,7 +291,7 @@ open class GroupRecipe @JvmOverloads constructor(
              * Create [Matter] instance from [CMatter].
              *
              * @throws[IllegalArgumentException] If specified [matter] already has been [Matter]
-             * @throws[IllegalStateException] If found some invalid part from specified matter. From [Matter.isValidMatter]
+             * @throws[IllegalStateException] If found some invalid part from specified matter. From [Matter.validate]
              * @param[matter] Base matter
              * @param[includeAir] Add 'Material.AIR' to [matter] candidate or not. (Default false)
              * @since 5.0.15
@@ -308,7 +314,10 @@ open class GroupRecipe @JvmOverloads constructor(
                     original = matter
                 )
 
-                matter.isValidMatter()
+                val validation: ValidationResult = matter.validate()
+                if (!validation.isValid) {
+                    throw IllegalStateException(validation.joinedMessages())
+                }
                 return matter
             }
 
@@ -328,19 +337,29 @@ open class GroupRecipe @JvmOverloads constructor(
 
         /**
          * Validates this matter.
-         * @throws[IllegalStateException] If this matter is invalid
-         * @see[CMatter.isValidMatter]
+         *
+         * Unlike [CMatter.validate], [Material.AIR] is allowed in [candidate] as long as
+         * at least one other material is contained.
+         *
+         * @return[ValidationResult] Every violation found, or [ValidationResult.Valid]
+         * @see[CMatter.validate]
+         * @since 5.5.0
          */
-        override fun isValidMatter() {
+        override fun validate(): ValidationResult {
+            val reasons: MutableList<Exception> = mutableListOf()
             if (this.candidate.isEmpty()) {
-                throw IllegalStateException("'candidate' must contain correct materials at least one.")
-            } else if (this.candidate.any { !it.isAir && !it.isItem }) {
-                throw IllegalStateException("'candidate' not allowed to contain materials that are '!Material#isItem'.")
-            } else if (this.amount < 1) {
-                throw IllegalStateException("'amount' must be 1 or more.")
-            } else if (this.candidate.all { it.isAir }) {
-                throw IllegalStateException("GroupMatter#candidate must contain materials what are '!Material#isAir' 1 or more.")
+                reasons.add(IllegalStateException("[GroupRecipe.Matter#validate] 'candidate' must contain correct materials at least one."))
             }
+            if (this.candidate.any { !it.isAir && !it.isItem }) {
+                reasons.add(IllegalStateException("[GroupRecipe.Matter#validate] 'candidate' not allowed to contain materials that are '!Material#isItem'."))
+            }
+            if (this.amount < 1) {
+                reasons.add(IllegalStateException("[GroupRecipe.Matter#validate] 'amount' must be 1 or more."))
+            }
+            if (this.candidate.isNotEmpty() && this.candidate.all { it.isAir }) {
+                reasons.add(IllegalStateException("[GroupRecipe.Matter#validate] GroupMatter#candidate must contain materials what are '!Material#isAir' 1 or more."))
+            }
+            return ValidationResult.of(reasons)
         }
 
     }
@@ -350,27 +369,23 @@ open class GroupRecipe @JvmOverloads constructor(
         return notGroupedSize + this.groups.sumOf { it.min }
     }
 
-    override fun isValidRecipe() {
+    override fun validate(): ValidationResult {
         if (this.type == CRecipe.Type.SHAPELESS) {
-            throw NotImplementedError("GroupRecipe is not implemented for `CRecipe.Type.SHAPELESS`.")
-        } else if (this.items.isEmpty() || this.items.size > 36) {
-            throw IllegalStateException("'items' must contain 1 to 36 valid CMatters.")
-        } else if (this.items.entries.minBy { (c, _) -> c.toIndex() }.value.candidate.any { it.isAir }) {
-            throw IllegalArgumentException("GroupRecipe must not contain Material.AIR at first coordinate.")
+            return ValidationResult.of(listOf(
+                UnsupportedOperationException("[GroupRecipe#validate] GroupRecipe is not implemented for `CRecipe.Type.SHAPELESS`.")
+            ))
         }
 
-        val builder = StringBuilder()
-        for ((c, matter) in this.items.entries) {
-            try {
-                matter.isValidMatter()
-            } catch (t: IllegalStateException) {
-                builder.append("[items] x: ${c.x}, y: ${c.y}, ${t.message} ${System.lineSeparator()}")
-            }
-        }
-        if (builder.isNotEmpty()) {
-            throw IllegalStateException(builder.toString())
+        val reasons: MutableList<Exception> = mutableListOf()
+        reasons.addAll(super<CRecipe>.validate().reasons)
+
+        // With groups, Context.validateGroups reports this violation.
+        if (this.groups.isEmpty()
+            && this.items.entries.minByOrNull { (c, _) -> c.toIndex() }?.value?.candidate?.any { it.isAir } == true) {
+            reasons.add(IllegalArgumentException("[GroupRecipe#validate] GroupRecipe must not contain Material.AIR at first coordinate."))
         }
 
-        Context.isValidGroups(this.groups, this.items)
+        reasons.addAll(Context.validateGroups(this.groups, this.items).reasons)
+        return ValidationResult.of(reasons)
     }
 }

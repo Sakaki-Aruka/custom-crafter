@@ -96,7 +96,7 @@ internal object ShapelessSearchTest {
 
     @Test
     fun singleSlotSingleInputMatches() {
-        val recipe = CRecipeImpl.shapeless("single", listOf(CMatterImpl.single(Material.STONE)))
+        val recipe = CRecipeImpl.shapeless("single", listOf(CMatterImpl.single(Material.STONE)))!!
         val view = viewOf(0 to ItemStack(Material.STONE))
 
         val result = search(view, recipe)
@@ -113,7 +113,7 @@ internal object ShapelessSearchTest {
         // a correct engine must re-assign (X -> DIRT, Y -> STONE).
         val x = CMatterImpl.of(Material.STONE, Material.DIRT)
         val y = CMatterImpl.single(Material.STONE)
-        val recipe = CRecipeImpl.shapeless("backtrack2", listOf(x, y))
+        val recipe = CRecipeImpl.shapeless("backtrack2", listOf(x, y))!!
 
         val view = viewOf(
             0 to ItemStack(Material.STONE),
@@ -135,7 +135,7 @@ internal object ShapelessSearchTest {
         val m1 = CMatterImpl.of(Material.SAND, Material.GRAVEL)
         val m2 = CMatterImpl.of(Material.GRAVEL, Material.CLAY_BALL)
         val m3 = CMatterImpl.single(Material.CLAY_BALL)
-        val recipe = CRecipeImpl.shapeless("backtrack3", listOf(m1, m2, m3))
+        val recipe = CRecipeImpl.shapeless("backtrack3", listOf(m1, m2, m3))!!
 
         val view = viewOf(
             0 to ItemStack(Material.GRAVEL),
@@ -155,7 +155,7 @@ internal object ShapelessSearchTest {
         // Every slot has a non-empty candidate list, yet no all-different
         // assignment exists.
         val stone = CMatterImpl.single(Material.STONE)
-        val recipe = CRecipeImpl.shapeless("compete", listOf(stone, stone))
+        val recipe = CRecipeImpl.shapeless("compete", listOf(stone, stone))!!
 
         val view = viewOf(
             0 to ItemStack(Material.STONE),
@@ -172,7 +172,7 @@ internal object ShapelessSearchTest {
         // Recipe requires STONE x2 slots + DIRT x1 slot.
         val stone = CMatterImpl.single(Material.STONE)
         val dirt = CMatterImpl.single(Material.DIRT)
-        val recipe = CRecipeImpl.shapeless("multiplicity-ok", listOf(stone, stone, dirt))
+        val recipe = CRecipeImpl.shapeless("multiplicity-ok", listOf(stone, stone, dirt))!!
 
         val view = viewOf(
             0 to ItemStack(Material.STONE),
@@ -192,7 +192,7 @@ internal object ShapelessSearchTest {
         // STONE x1 + DIRT x2.
         val stone = CMatterImpl.single(Material.STONE)
         val dirt = CMatterImpl.single(Material.DIRT)
-        val recipe = CRecipeImpl.shapeless("multiplicity-ng", listOf(stone, stone, dirt))
+        val recipe = CRecipeImpl.shapeless("multiplicity-ng", listOf(stone, stone, dirt))!!
 
         val view = viewOf(
             0 to ItemStack(Material.STONE),
@@ -210,7 +210,7 @@ internal object ShapelessSearchTest {
     @Test
     fun amountBoundaryExactMatches() {
         val matter = CMatterImpl("triple stone", setOf(Material.STONE), amount = 3)
-        val recipe = CRecipeImpl.shapeless("amount-eq", listOf(matter))
+        val recipe = CRecipeImpl.shapeless("amount-eq", listOf(matter))!!
         val view = viewOf(0 to ItemStack(Material.STONE, 3))
 
         val result = search(view, recipe)
@@ -222,7 +222,7 @@ internal object ShapelessSearchTest {
     @Test
     fun amountBelowRequirementFails() {
         val matter = CMatterImpl("triple stone", setOf(Material.STONE), amount = 3)
-        val recipe = CRecipeImpl.shapeless("amount-lt", listOf(matter))
+        val recipe = CRecipeImpl.shapeless("amount-lt", listOf(matter))!!
         val view = viewOf(0 to ItemStack(Material.STONE, 2))
 
         val result = search(view, recipe)
@@ -233,7 +233,7 @@ internal object ShapelessSearchTest {
     @Test
     fun amountAboveRequirementMatches() {
         val matter = CMatterImpl("triple stone", setOf(Material.STONE), amount = 3)
-        val recipe = CRecipeImpl.shapeless("amount-gt", listOf(matter))
+        val recipe = CRecipeImpl.shapeless("amount-gt", listOf(matter))!!
         val view = viewOf(0 to ItemStack(Material.STONE, 64))
 
         val result = search(view, recipe)
@@ -244,7 +244,7 @@ internal object ShapelessSearchTest {
     @Test
     fun anyAmountAcceptsLargeStack() {
         val matter = CMatterImpl("any stone", setOf(Material.STONE), anyAmount = true)
-        val recipe = CRecipeImpl.shapeless("any-amount", listOf(matter))
+        val recipe = CRecipeImpl.shapeless("any-amount", listOf(matter))!!
         val view = viewOf(0 to ItemStack(Material.STONE, 64))
 
         val result = search(view, recipe)
@@ -258,7 +258,7 @@ internal object ShapelessSearchTest {
         // Inputs: STONE x1 and STONE x5. A must take the 5-stack.
         val a = CMatterImpl("five", setOf(Material.STONE), amount = 5)
         val b = CMatterImpl("one", setOf(Material.STONE), amount = 1)
-        val recipe = CRecipeImpl.shapeless("mixed-amount", listOf(a, b))
+        val recipe = CRecipeImpl.shapeless("mixed-amount", listOf(a, b))!!
 
         val view = viewOf(
             0 to ItemStack(Material.STONE, 1),
@@ -289,7 +289,7 @@ internal object ShapelessSearchTest {
             predicates = listOf(CMatterPredicate { ctx -> ctx.input.amount == 5 })
         )
         val q = CMatterImpl.single(Material.STONE)
-        val recipe = CRecipeImpl.shapeless("pred-split", listOf(p, q))
+        val recipe = CRecipeImpl.shapeless("pred-split", listOf(p, q))!!
 
         val view = viewOf(
             0 to ItemStack(Material.STONE, 5),
@@ -314,7 +314,7 @@ internal object ShapelessSearchTest {
             candidate = setOf(Material.STONE),
             predicates = listOf(CMatterPredicate { false })
         )
-        val recipe = CRecipeImpl.shapeless("pred-false", listOf(matter))
+        val recipe = CRecipeImpl.shapeless("pred-false", listOf(matter))!!
         val view = viewOf(0 to ItemStack(Material.STONE))
 
         val result = search(view, recipe)
@@ -332,7 +332,7 @@ internal object ShapelessSearchTest {
             predicates = listOf(CMatterPredicate { ctx -> ctx.input.type == Material.STONE })
         )
         val b = CMatterImpl.single(Material.DIRT)
-        val recipe = CRecipeImpl.shapeless("pred-noncandidate", listOf(a, b))
+        val recipe = CRecipeImpl.shapeless("pred-noncandidate", listOf(a, b))!!
 
         val view = viewOf(
             0 to ItemStack(Material.STONE),
@@ -354,7 +354,7 @@ internal object ShapelessSearchTest {
             candidate = setOf(Material.STONE),
             predicates = listOf(CMatterPredicate { ctx -> ctx.input.amount >= 2 })
         )
-        val recipe = CRecipeImpl.shapeless("pred-shared", listOf(shared, shared))
+        val recipe = CRecipeImpl.shapeless("pred-shared", listOf(shared, shared))!!
 
         val okView = viewOf(
             0 to ItemStack(Material.STONE, 2),
@@ -377,7 +377,7 @@ internal object ShapelessSearchTest {
             "recipe-pred-false",
             listOf(matter),
             predicates = listOf(CRecipePredicate { false })
-        )
+        )!!
         val view = viewOf(0 to ItemStack(Material.STONE))
 
         val result = search(view, recipe)
@@ -396,7 +396,7 @@ internal object ShapelessSearchTest {
                 observedComponents = ctx.relation.components.size
                 true
             })
-        )
+        )!!
         val view = viewOf(
             0 to ItemStack(Material.STONE),
             10 to ItemStack(Material.STONE),
@@ -418,7 +418,7 @@ internal object ShapelessSearchTest {
         val recipe = CRecipeImpl.shapeless(
             "scattered",
             materials.map { CMatterImpl.single(it) }
-        )
+        )!!
 
         // Far-flung corners of the 6x6 region (indices are x + y*9, x/y in 0..5).
         val view = viewOf(
@@ -453,7 +453,7 @@ internal object ShapelessSearchTest {
         val recipe = CRecipeImpl.shapeless(
             "full-grid",
             materials.map { CMatterImpl.single(it) }
-        )
+        )!!
 
         // Place the 36 items shuffled (fixed seed) over the whole 6x6 area.
         val coordinates = CoordinateComponent.squareFill(6).sortedBy { it.toIndex() }
@@ -500,7 +500,7 @@ internal object ShapelessSearchTest {
         val recipe = CRecipeImpl.shapeless(
             "randomized",
             materials.map { CMatterImpl.single(it) }
-        )
+        )!!
         val allCoordinates = CoordinateComponent.squareFill(6).toList()
         val random = Random(2026)
 
@@ -526,7 +526,7 @@ internal object ShapelessSearchTest {
         val base = CRecipeImpl.shapeless(
             "wide-range-base",
             listOf(CMatterImpl.single(Material.STONE), CMatterImpl.single(Material.DIRT))
-        )
+        )!!
         val recipe = object : CRecipe {
             override val name: String = "wide-range"
             override val items: Map<CoordinateComponent, CMatter> = base.items
@@ -560,8 +560,8 @@ internal object ShapelessSearchTest {
     fun manyRecipesOnlyMatchingOnesReturned() {
         val stone = CMatterImpl.single(Material.STONE)
         val dirt = CMatterImpl.single(Material.DIRT)
-        val matching = CRecipeImpl.shapeless("match", listOf(stone, stone))
-        val nonMatching = CRecipeImpl.shapeless("no-match", listOf(stone, dirt))
+        val matching = CRecipeImpl.shapeless("match", listOf(stone, stone))!!
+        val nonMatching = CRecipeImpl.shapeless("no-match", listOf(stone, dirt))!!
 
         val view = viewOf(
             0 to ItemStack(Material.STONE),

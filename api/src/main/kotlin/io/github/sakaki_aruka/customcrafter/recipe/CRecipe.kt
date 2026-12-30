@@ -6,6 +6,7 @@ import io.github.sakaki_aruka.customcrafter.objects.MappedRelation
 import io.github.sakaki_aruka.customcrafter.internal.InternalAPI
 import org.bukkit.inventory.ItemStack
 import java.util.concurrent.CompletableFuture
+import io.github.sakaki_aruka.customcrafter.util.ValidationResult
 
 /**
  * This interface's implementing types can be used as recipes for CustomCrafter.
@@ -41,32 +42,33 @@ interface CRecipe {
      *
      * CRecipe's default implementation checks below conditions.
      * - [CRecipe.items] size is in range 1 to 36
-     * - All contained [CMatter] pass [CMatter.isValidMatter]
+     * - All contained [CMatter] pass [CMatter.validate]
      *
      * ```kotlin
      * // (Usage)
      * val recipe: CRecipe = ~~~
-     * recipe.isValidRecipe()
+     * val result: ValidationResult = recipe.validate()
+     * if (!result.isValid) {
+     *     result.reasons.forEach { println(it.message) }
+     * }
      * ```
-     * @throws[IllegalStateException] If this recipe is invalid
-     * @since 5.0.15
+     *
+     * @return[ValidationResult] Every violation found, or [ValidationResult.Valid]
+     * @since 5.5.0
      */
-    fun isValidRecipe() {
+    fun validate(): ValidationResult {
+        val reasons: MutableList<Exception> = mutableListOf()
         if (this.items.isEmpty() || this.items.size > 36) {
-            throw IllegalStateException("'items' must contain 1 to 36 valid CMatters.")
+            reasons.add(IllegalStateException("[CRecipe#validate] 'items' must contain 1 to 36 valid CMatters."))
         }
 
-        val builder = StringBuilder()
-        for ((c, matter) in this.items.entries) {
-            try {
-                matter.isValidMatter()
-            } catch (t: IllegalStateException) {
-                builder.append("[items] x: ${c.x}, y: ${c.y}, ${t.message} ${System.lineSeparator()}")
+        for ((c, matter) in this.items) {
+            matter.validate().reasons.mapTo(reasons) { reason ->
+                IllegalStateException("[CRecipe#validate] x: ${c.x}, y: ${c.y}, ${reason.message}", reason)
             }
         }
-        if (builder.isNotEmpty()) {
-            throw IllegalStateException(builder.toString())
-        }
+
+        return ValidationResult.of(reasons)
     }
 
     /**

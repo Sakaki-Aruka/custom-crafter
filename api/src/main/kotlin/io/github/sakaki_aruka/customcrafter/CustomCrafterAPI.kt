@@ -20,6 +20,7 @@ import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicReference
 import java.util.function.BiFunction
+import io.github.sakaki_aruka.customcrafter.util.ValidationResult
 
 object CustomCrafterAPI {
     /**
@@ -407,16 +408,23 @@ object CustomCrafterAPI {
 
     /**
      * Sets a new CraftUI designer if a specified is valid.
+     *
+     * The designer is validated with [CraftUIDesigner.Baked.validate]. If it is invalid,
+     * the current designer is kept and no event is fired.
      * @param[designer] New CraftUI designer
      * @param[calledAsync] Called from async processing or not. (Default = false)
+     * @return[ValidationResult] [ValidationResult.Valid] if set. Otherwise every violation found.
      * @since 5.0.16
      */
     @JvmStatic
     @JvmOverloads
-    fun setCraftUIDesigner(designer: CraftUIDesigner, calledAsync: Boolean = false) {
+    fun setCraftUIDesigner(designer: CraftUIDesigner, calledAsync: Boolean = false): ValidationResult {
         val nullContext = CraftUIDesigner.Context(player = null)
         val baked: CraftUIDesigner.Baked = designer.bake(nullContext)
-        baked.isValid()
+        val validation: ValidationResult = baked.validate()
+        if (!validation.isValid) {
+            return validation
+        }
 
         val currentValue: CraftUIDesigner = CRAFT_UI_DESIGNER.getAndSet(designer)
         CustomCrafterAPIPropertiesChangeEvent(
@@ -425,6 +433,7 @@ object CustomCrafterAPI {
             newValue = CustomCrafterAPIPropertiesChangeEvent.Property(designer),
             isAsync = calledAsync
         ).callEvent()
+        return validation
     }
 
 
@@ -499,10 +508,21 @@ object CustomCrafterAPI {
     /**
      * Registers the provided recipes and fires [RegisterCustomRecipeEvent].
      *
+     * Recipes are validated with [CRecipe.validate] first. If any of them is invalid,
+     * none of [recipes] is registered and the event is not fired.
+     *
+     * ```kotlin
+     * val result: ValidationResult = CustomCrafterAPI.registerRecipe(listOf(recipe), plugin)
+     * if (!result.isValid) {
+     *     result.reasons.forEach { plugin.logger.warning(it.message) }
+     * }
+     * ```
+     *
      * @param[recipes] Recipes to register
      * @param[plugin] Plugin instance registering the recipes
      * @param[calledAsync] Called from async processing or not. (Default = false)
-     * @throws[IllegalStateException] if any recipe in [recipes] is invalid
+     * @return[ValidationResult] [ValidationResult.Valid] if registered. Otherwise every violation found,
+     *   including the case where [recipes] is empty.
      */
     @JvmStatic
     @JvmOverloads
@@ -510,25 +530,21 @@ object CustomCrafterAPI {
         recipes: List<CRecipe>,
         plugin: JavaPlugin = CustomCrafter.getInstance(),
         calledAsync: Boolean = false
-    ) {
+    ): ValidationResult {
         if (recipes.isEmpty()) {
-            return
+            return ValidationResult.of(listOf(
+                IllegalArgumentException("[CustomCrafterAPI#registerRecipe] 'recipes' must not be empty.")
+            ))
         }
-        val builder = StringBuilder()
-        builder.append(System.lineSeparator())
-        var hasInvalid = false
-        recipes.forEach { recipe ->
-            try {
-                recipe.isValidRecipe()
-            } catch (e: Throwable) {
-                hasInvalid = true
-                val name: String = recipe.name.takeIf { name -> name.isNotBlank() } ?: "(Empty Name)"
-                builder.append("Recipe: $name, Error: ${e.message ?: "(Empty Error Message)"}")
-                builder.append(System.lineSeparator())
+
+        val reasons: List<Exception> = recipes.flatMap { recipe ->
+            val name: String = recipe.name.ifBlank { "(Empty Name)" }
+            recipe.validate().reasons.map { reason ->
+                IllegalStateException("Recipe: $name, Error: ${reason.message}", reason)
             }
         }
-        if (hasInvalid) {
-            throw IllegalStateException(builder.toString())
+        if (reasons.isNotEmpty()) {
+            return ValidationResult.of(reasons)
         }
 
         synchronized(this.recipes) {
@@ -540,6 +556,7 @@ object CustomCrafterAPI {
         }
 
         RegisterCustomRecipeEvent(recipes.toList(), plugin.pluginMeta, calledAsync).callEvent()
+        return ValidationResult.Valid
     }
 
     /**
@@ -629,20 +646,26 @@ object CustomCrafterAPI {
     /**
      * Sets the [AllCandidateUIDesigner].
      *
-     * Throws an exception if the [AllCandidateUIDesigner.Baked] produced by calling
-     * [AllCandidateUIDesigner.bakeWithEmptyContext] on [designer] fails [AllCandidateUIDesigner.Baked.isValid].
+     * The [AllCandidateUIDesigner.Baked] produced by calling [AllCandidateUIDesigner.bakeWithEmptyContext]
+     * on [designer] is validated with [AllCandidateUIDesigner.Baked.validate]. If it is invalid,
+     * the current designer is kept and no event is fired.
      * @param[designer] The new designer to set
+     * @return[ValidationResult] [ValidationResult.Valid] if set. Otherwise every violation found.
      * @since 5.2.0
      */
     @JvmStatic
-    fun setAllCandidateUIDesigner(designer: AllCandidateUIDesigner) {
-        designer.bakeWithEmptyContext().isValid()
+    fun setAllCandidateUIDesigner(designer: AllCandidateUIDesigner): ValidationResult {
+        val validation: ValidationResult = designer.bakeWithEmptyContext().validate()
+        if (!validation.isValid) {
+            return validation
+        }
         val oldDesigner = allCandidateUIDesigner.getAndSet(designer)
         CustomCrafterAPIPropertiesChangeEvent(
             propertyName = CustomCrafterAPIPropertiesChangeEvent.PropertyKey.ALL_CANDIDATE_UI_DESIGNER.name,
             oldValue = CustomCrafterAPIPropertiesChangeEvent.Property(oldDesigner),
             newValue = CustomCrafterAPIPropertiesChangeEvent.Property(designer)
         ).callEvent()
+        return validation
     }
 
     /**

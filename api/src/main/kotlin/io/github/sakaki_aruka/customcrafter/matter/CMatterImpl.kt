@@ -4,6 +4,8 @@ import io.github.sakaki_aruka.customcrafter.matter.enchant.CEnchantMatterImpl
 import io.github.sakaki_aruka.customcrafter.matter.enchant.CEnchantmentStoreMatterImpl
 import io.github.sakaki_aruka.customcrafter.matter.potion.CPotionMatterImpl
 import org.bukkit.Material
+import io.github.sakaki_aruka.customcrafter.util.ValidationResult
+import io.github.sakaki_aruka.customcrafter.util.joinedMessages
 
 /**
  * A default [CMatter] implemented class.
@@ -66,7 +68,10 @@ open class CMatterImpl @JvmOverloads constructor(
                 candidate = materials.toSet()
             )
 
-            matter.isValidMatter()
+            val validation: ValidationResult = matter.validate()
+            if (!validation.isValid) {
+                throw IllegalStateException(validation.joinedMessages())
+            }
             return matter
         }
 
