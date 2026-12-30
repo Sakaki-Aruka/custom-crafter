@@ -10,6 +10,8 @@
 
 ## ✨ New Features and Enhancements
 
+* **[New Feature]** Added `Explainer.write(Log)`, which records an already created `Log`, and the factories `Explainer.Log.warn(...)` / `info(...)` / `debug(...)`.
+* **[New Feature]** Added `Explainer.clear()`, which removes every recorded line so that an instance can be reused.
 * **[New Feature]** Added `BaseBlockChecker` (`getBaseBlockChecker()`, `setBaseBlockChecker()`, `DEFAULT_BASE_BLOCK_CHECKER`, `PropertyKey.BASE_BLOCK_CHECKER`): a `BiFunction<UUID, Set<Block>, Boolean>` that receives the clicking player's UUID and the blocks beneath the crafting table and decides whether the Custom Craft UI opens.
 
 # 5.4.0
