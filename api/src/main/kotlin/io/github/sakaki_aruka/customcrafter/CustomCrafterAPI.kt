@@ -74,7 +74,7 @@ object CustomCrafterAPI {
      * @see[API_VERSION]
      * @since 5.2.0
      */
-    const val MINOR_VERSION = 4
+    const val MINOR_VERSION = 5
 
     /**
      * Patch version number of the Custom Crafter API.
@@ -130,7 +130,7 @@ object CustomCrafterAPI {
         level = DeprecationLevel.WARNING
     )
     fun hasFullCompatibility(version: String): Boolean {
-        return version in setOf("5.4.0")
+        return version in setOf("5.5.0")
     }
 
     /**
