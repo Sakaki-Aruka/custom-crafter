@@ -1,5 +1,6 @@
 package io.github.sakaki_aruka.customcrafter.ui
 
+import io.github.sakaki_aruka.customcrafter.util.ValidationResult
 import io.github.sakaki_aruka.customcrafter.internal.ui.CustomCrafterUI
 import io.github.sakaki_aruka.customcrafter.recipe.CRecipe
 import io.github.sakaki_aruka.customcrafter.recipe.CoordinateComponent
@@ -219,7 +220,7 @@ interface AllCandidateUIDesigner {
     /**
      * An immutable snapshot of a resolved [AllCandidateUIDesigner] with all values fixed at bake time.
      *
-     * Obtained by calling [bake] or [bakeWithEmptyContext]. If any value fails [isValid],
+     * Obtained by calling [bake] or [bakeWithEmptyContext]. If any value fails [validate],
      * the system falls back to a [Baked] built entirely from the [DEFAULT] designer.
      * @since 5.2.0
      */
@@ -239,55 +240,47 @@ interface AllCandidateUIDesigner {
                 CoordinateComponent.fromIndex(it)
             }.toSet()
 
-            private fun isValidIconItem(item: ItemStack, name: String): IllegalStateException? {
-                return if (!item.isEmpty && item.amount >= 1 && item.type.isItem) {
-                    null
-                } else {
-                    IllegalStateException("'$name' item must be visible. (Caused: isEmpty = ${item.isEmpty}, notEnoughAmount = ${item.amount < 1}, isNotVisibleItem = ${!item.type.isItem})")
+            private fun validateIconItem(item: ItemStack, name: String): Exception? {
+                if (!item.isEmpty && item.amount >= 1 && item.type.isItem) {
+                    return null
                 }
+                return IllegalStateException("'$name' item must be visible. (Caused: isEmpty = ${item.isEmpty}, notEnoughAmount = ${item.amount < 1}, isNotVisibleItem = ${!item.type.isItem})")
             }
         }
 
         /**
          * Validates this [Baked] instance.
          *
-         * Throws an [IllegalStateException] describing the first violation found if any value is
-         * inconsistent or out of the valid range.
-         * @throws[IllegalStateException] If this baked instance is invalid
-         * @since 5.2.0
+         * @return[ValidationResult] Every violation found, or [ValidationResult.Valid]
+         * @since 5.5.0
          */
-        fun isValid() {
+        fun validate(): ValidationResult {
+            val reasons: MutableList<Exception> = mutableListOf()
             if (recipeSlots.isEmpty() || recipeSlots.size > (54 - 3)) {
-                throw IllegalStateException("'recipeSlots' size must be in range of 1 to 51. (current: ${recipeSlots.size})")
+                reasons.add(IllegalStateException("'recipeSlots' size must be in range of 1 to 51. (current: ${recipeSlots.size})"))
+            }
+            if (recipeSlots.any { it !in validRange }) {
+                reasons.add(IllegalStateException("'recipeSlots' must not contain the invalid range coordinates. (valid range: x=0~8, y=0~5)"))
             }
 
-            fun validateSlotAndItem(pair: Pair<CoordinateComponent, ItemStack>, name: String): IllegalStateException? {
-                val (coordinate, item) = pair
-                if (coordinate !in validRange) {
-                    return IllegalStateException("'$name' must be in the valid range. (valid range: x=0~8, y=0~5)")
-                }
-                if (recipeSlots.contains(coordinate)) {
-                    return IllegalStateException("'$name' coordinate duplicated with 'recipeSlots'. (x: ${coordinate.x}, y: ${coordinate.y})")
-                }
-
-                return isValidIconItem(item, name)
-            }
-
-            if (recipeSlots.any { !validRange.contains(it) }) {
-                throw IllegalStateException("'recipeSlots' must not contain the invalid range coordinates. (valid range: x=0~8, y=0~5)")
-            }
-
-            val buttons = setOf(
+            val buttons = listOf(
                 previousPageButton to "previousPageButton",
                 nextPageButton to "nextPageButton",
                 backToCraftUIButton to "backToCraftUIButton"
             )
-
             for ((pair, name) in buttons) {
-                validateSlotAndItem(pair, name)?.let { throw it }
+                val (coordinate, item) = pair
+                if (coordinate !in validRange) {
+                    reasons.add(IllegalStateException("'$name' must be in the valid range. (valid range: x=0~8, y=0~5)"))
+                }
+                if (coordinate in recipeSlots) {
+                    reasons.add(IllegalStateException("'$name' coordinate duplicated with 'recipeSlots'. (x: ${coordinate.x}, y: ${coordinate.y})"))
+                }
+                validateIconItem(item, name)?.let(reasons::add)
             }
+            validateIconItem(noDisplayableItem, "noDisplayableItem")?.let(reasons::add)
 
-            isValidIconItem(noDisplayableItem, "noDisplayableItem")?.let { throw it }
+            return ValidationResult.of(reasons)
         }
 
         /**

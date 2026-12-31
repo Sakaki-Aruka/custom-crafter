@@ -64,6 +64,7 @@ export default defineConfig({
                     translations: { ja: 'ユーティリティ' },
                     items: [
                         'util/inventory-util',
+                        'util/validation-result',
                     ],
                 },
                 {

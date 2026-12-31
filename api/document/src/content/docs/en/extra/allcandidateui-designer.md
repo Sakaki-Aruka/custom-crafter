@@ -117,11 +117,11 @@ val baked: AllCandidateUIDesigner.Baked = myDesigner.bake(context)
 
 | Method / Property | Type | Description |
 |-------------------|------|-------------|
-| `isValid()` | `Unit` | Validates the baked values; throws an `IllegalStateException` with a descriptive message if invalid |
+| `validate()` | `ValidationResult` | Validates the baked values; returns `ValidationResult.Invalid` with descriptive `IllegalStateException` reasons if invalid |
 | `ungeneratedIcon(recipe)` | `ItemStack` | Returns the placeholder icon for `recipe`; falls back to the default placeholder if the produced item is not displayable |
 | `recipeSlotsIndex` | `Set<Int>` | The same slot coordinates as `recipeSlots`, expressed as slot indices |
 
 :::note
-When `setAllCandidateUIDesigner` is called, `designer.bakeWithEmptyContext()` is executed internally and an `isValid()` check is performed.
-If the baked values are invalid — for example, `recipeSlots` is empty, has more than 51 elements, or overlaps with a button coordinate — an exception is thrown and the designer registration fails.
+When `setAllCandidateUIDesigner` is called, `designer.bakeWithEmptyContext()` is executed internally and a `validate()` check is performed.
+If the baked values are invalid — for example, `recipeSlots` is empty, has more than 51 elements, or overlaps with a button coordinate — a `ValidationResult.Invalid` is returned and the designer is not changed.
 :::

@@ -1,5 +1,7 @@
 package online.aruka.custom_crafter.api.impl.recipe
 
+import online.aruka.custom_crafter.api.assertInvalid
+import online.aruka.custom_crafter.api.assertValid
 import io.github.sakaki_aruka.customcrafter.matter.CMatter
 import io.github.sakaki_aruka.customcrafter.matter.CMatterImpl
 import io.github.sakaki_aruka.customcrafter.recipe.CoordinateComponent
@@ -7,8 +9,6 @@ import io.github.sakaki_aruka.customcrafter.recipe.MatchGroup
 import io.github.sakaki_aruka.customcrafter.recipe.ShapelessGroupRecipe
 import org.bukkit.Material
 import org.junit.jupiter.api.Test
-import org.junit.jupiter.api.assertDoesNotThrow
-import org.junit.jupiter.api.assertThrows
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
@@ -36,7 +36,7 @@ object ShapelessGroupRecipeTest {
         val g1 = MatchGroup.of(setOf(CoordinateComponent(0, 0)), 1, 1)
         val g2 = MatchGroup.of(setOf(CoordinateComponent(0, 0), CoordinateComponent(1, 0)), 1, 2)
 
-        assertThrows<IllegalArgumentException> { ShapelessGroupRecipe.isValidGroups(setOf(g1, g2), items) }
+        assertInvalid<IllegalArgumentException>(ShapelessGroupRecipe.validateGroups(setOf(g1, g2), items))
     }
 
     @Test
@@ -44,7 +44,7 @@ object ShapelessGroupRecipeTest {
         val items = mapOf(CoordinateComponent(0, 0) to stone, CoordinateComponent(1, 0) to stone)
         val g1 = MatchGroup.of(setOf(CoordinateComponent(0, 0)), 1, 1)
 
-        assertThrows<IllegalArgumentException> { ShapelessGroupRecipe.isValidGroups(setOf(g1), items) }
+        assertInvalid<IllegalArgumentException>(ShapelessGroupRecipe.validateGroups(setOf(g1), items))
     }
 
     @Test
@@ -52,7 +52,7 @@ object ShapelessGroupRecipeTest {
         val items = mapOf(CoordinateComponent(0, 0) to stone)
         val g1 = MatchGroup.of(setOf(CoordinateComponent(0, 0), CoordinateComponent(5, 5)), 1, 2)
 
-        assertThrows<IllegalArgumentException> { ShapelessGroupRecipe.isValidGroups(setOf(g1), items) }
+        assertInvalid<IllegalArgumentException>(ShapelessGroupRecipe.validateGroups(setOf(g1), items))
     }
 
     @Test
@@ -60,7 +60,7 @@ object ShapelessGroupRecipeTest {
         val items = mapOf(CoordinateComponent(0, 0) to stone, CoordinateComponent(1, 0) to stone)
         val g1 = MatchGroup.of(setOf(CoordinateComponent(0, 0), CoordinateComponent(1, 0)), 1, 2)
 
-        assertDoesNotThrow { ShapelessGroupRecipe.isValidGroups(setOf(g1), items) }
+        assertValid(ShapelessGroupRecipe.validateGroups(setOf(g1), items))
     }
 
     @Test
@@ -71,7 +71,7 @@ object ShapelessGroupRecipeTest {
             items = items,
             groups = setOf(MatchGroup.of(items.keys, min = 1, max = 2))
         )
-        assertDoesNotThrow { recipe.isValidRecipe() }
+        assertValid(recipe.validate())
     }
 
     @Test

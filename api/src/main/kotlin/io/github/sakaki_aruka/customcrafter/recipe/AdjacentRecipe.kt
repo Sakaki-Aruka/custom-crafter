@@ -2,6 +2,7 @@ package io.github.sakaki_aruka.customcrafter.recipe
 
 import io.github.sakaki_aruka.customcrafter.matter.CMatter
 import io.github.sakaki_aruka.customcrafter.result.ResultSupplier
+import io.github.sakaki_aruka.customcrafter.util.ValidationResult
 
 /**
  * A semi-shaped recipe that sits between fully shaped and fully shapeless recipes.
@@ -40,7 +41,7 @@ import io.github.sakaki_aruka.customcrafter.result.ResultSupplier
  * _ _ _ _ _ _
  * ```
  *
- * At least 2 items are required; [isValidRecipe] rejects recipes with fewer items.
+ * At least 2 items are required; [validate] rejects recipes with fewer items.
  *
  * @param name Unique identifier for this recipe.
  * @param matters List of [CMatter] entries that make up the ingredients. Placement order
@@ -184,37 +185,38 @@ class AdjacentRecipe @JvmOverloads constructor(
     }
 
     /**
-     * Validates this recipe's configuration.
+     * Validates this recipe.
      *
-     * Throws [IllegalArgumentException] if fewer than 2 items are registered, since a single
-     * item can never satisfy any adjacency condition.
-     * Otherwise, delegates to [CRecipe.isValidRecipe].
+     * In addition to [CRecipe.validate], this checks below conditions.
+     * - At least 2 items are registered, since a single item can never satisfy any adjacency condition
+     * - The item count does not exceed [RelationType.maxCount]
      *
-     * @throws[IllegalArgumentException] If fewer than 2 items are registered
-     * @throws[IllegalStateException] If the item count exceeds [RelationType.maxCount], or the recipe is otherwise invalid
-     * @since 5.1.0
+     * @return[ValidationResult] Every violation found, or [ValidationResult.Valid]
+     * @since 5.5.0
      */
-    override fun isValidRecipe() {
+    override fun validate(): ValidationResult {
+        val reasons: MutableList<Exception> = mutableListOf()
         if (this.items.size < 2) {
-            throw IllegalArgumentException("'items' size must be at least 2. (actual: ${this.items.size})")
+            reasons.add(IllegalArgumentException("[AdjacentRecipe#validate] 'items' size must be at least 2. (actual: ${this.items.size})"))
         }
 
         if (this.items.size > this.relationType.maxCount()) {
             val relType = this.relationType
             val max = relType.maxCount()
-            throw IllegalStateException(
+            reasons.add(IllegalStateException(
                 buildString {
-                    appendLine("This AdjacentRecipe exceeds the maximum item count for '${relType}'.")
-                    appendLine("  Current : ${this@AdjacentRecipe.items.size}")
-                    appendLine("  Maximum : $max")
+                    appendLine("[AdjacentRecipe#validate] This AdjacentRecipe exceeds the maximum item count for '${relType}'.")
+                    appendLine("[AdjacentRecipe#validate]   Current : ${this@AdjacentRecipe.items.size}")
+                    appendLine("[AdjacentRecipe#validate]   Maximum : $max")
                     appendLine()
-                    appendLine("  ┌─ Maximum placement pattern for '${relType}' ─────────────┐")
-                    relType.maxPatternString().lines().forEach { appendLine("  │  $it") }
-                    append(  "  └────────────────────────────────────────────────────────┘")
+                    appendLine("[AdjacentRecipe#validate]   ┌─ Maximum placement pattern for '${relType}' ─────────────┐")
+                    relType.maxPatternString().lines().forEach { appendLine("[AdjacentRecipe#validate]   │  $it") }
+                    append("[AdjacentRecipe#validate]   └────────────────────────────────────────────────────────┘")
                 }
-            )
+            ))
         }
 
-        super.isValidRecipe()
+        reasons.addAll(super.validate().reasons)
+        return ValidationResult.of(reasons)
     }
 }

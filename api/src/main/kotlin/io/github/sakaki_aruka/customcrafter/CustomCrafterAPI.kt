@@ -1,22 +1,25 @@
 package io.github.sakaki_aruka.customcrafter
 
+import com.tcoded.folialib.FoliaLib
 import io.github.sakaki_aruka.customcrafter.event.CustomCrafterAPIPropertiesChangeEvent
 import io.github.sakaki_aruka.customcrafter.event.RegisterCustomRecipeEvent
 import io.github.sakaki_aruka.customcrafter.event.UnregisterCustomRecipeEvent
+import io.github.sakaki_aruka.customcrafter.internal.InternalAPI
 import io.github.sakaki_aruka.customcrafter.recipe.CRecipe
 import io.github.sakaki_aruka.customcrafter.ui.CraftUIDesigner
 import io.github.sakaki_aruka.customcrafter.ui.AllCandidateUIDesigner
 import io.github.sakaki_aruka.customcrafter.ui.AllCandidateUIDesigner.Companion.bakeWithEmptyContext
 import io.github.sakaki_aruka.customcrafter.ui.CraftUIDesigner.Companion.bake
 import org.bukkit.Material
-import org.bukkit.plugin.java.JavaPlugin
-import org.jetbrains.annotations.VisibleForTesting
+import org.bukkit.block.Block
 import java.util.Collections
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicReference
+import java.util.function.BiFunction
+import io.github.sakaki_aruka.customcrafter.util.ValidationResult
 
 object CustomCrafterAPI {
     /**
@@ -71,7 +74,7 @@ object CustomCrafterAPI {
      * @see[API_VERSION]
      * @since 5.2.0
      */
-    const val MINOR_VERSION = 4
+    const val MINOR_VERSION = 5
 
     /**
      * Patch version number of the Custom Crafter API.
@@ -127,7 +130,7 @@ object CustomCrafterAPI {
         level = DeprecationLevel.WARNING
     )
     fun hasFullCompatibility(version: String): Boolean {
-        return version in setOf("5.4.0")
+        return version in setOf("5.5.0")
     }
 
     /**
@@ -182,49 +185,63 @@ object CustomCrafterAPI {
     }
 
     /**
-     * @suppress
-     * @see[CustomCrafterAPIPropertiesChangeEvent.PropertyKey.BASE_BLOCK]
-     */
-    private var BASE_BLOCK: AtomicReference<Material> = AtomicReference(Material.GOLD_BLOCK)
-
-    /**
-     * Default value of base-block.
-     * @see[setBaseBlock]
-     * @since 5.2.0
+     * Default value of base-block-checker.
+     *
+     * Returns `true` only when all given blocks are [Material.GOLD_BLOCK].
+     * @see[setBaseBlockChecker]
+     * @since 5.5.0
      */
     @JvmField
-    val DEFAULT_BASE_BLOCK = Material.GOLD_BLOCK
+    val DEFAULT_BASE_BLOCK_CHECKER: BiFunction<UUID, Set<Block>, Boolean> = BiFunction { _, blocks ->
+        return@BiFunction blocks.all { b -> b.type == Material.GOLD_BLOCK }
+    }
 
     /**
-     * Gets a base block type.
-     * @return[Material] base block type
-     * @since 5.0.9
+     * @suppress
+     * @see[CustomCrafterAPIPropertiesChangeEvent.PropertyKey.BASE_BLOCK_CHECKER]
+     */
+    private var BASE_BLOCK_CHECKER: AtomicReference<BiFunction<UUID, Set<Block>, Boolean>> = AtomicReference(DEFAULT_BASE_BLOCK_CHECKER)
+
+    /**
+     * Returns a current base block checker.
+     *
+     * The checker receives the UUID of the player who clicked a crafting table
+     * and the blocks placed directly beneath it (`side size × side size`, see [getBaseBlockSideSize]),
+     * and returns whether the Custom Craft UI should be opened.
+     * @return[BiFunction] current base block checker (`BiFunction<UUID, Set<Block>, Boolean>`)
+     * @since 5.5.0
      */
     @JvmStatic
-    fun getBaseBlock(): Material = BASE_BLOCK.get()
+    fun getBaseBlockChecker(): BiFunction<UUID, Set<Block>, Boolean> = BASE_BLOCK_CHECKER.get()
 
     /**
-     * Sets base block with given material.
+     * Sets a base block checker.
      *
-     * If a given material is not a block type, throws [IllegalArgumentException].
-     * @param[type] base block type
+     * The checker receives the UUID of the player who clicked a crafting table
+     * and the blocks placed directly beneath it (`side size × side size`, see [getBaseBlockSideSize]),
+     * and returns whether the Custom Craft UI should be opened.
+     *
+     * ```kotlin
+     * // Opens the UI only when all base blocks are diamond blocks.
+     * CustomCrafterAPI.setBaseBlockChecker { _, blocks ->
+     *     blocks.all { b -> b.type == Material.DIAMOND_BLOCK }
+     * }
+     * ```
+     *
+     * Default = [DEFAULT_BASE_BLOCK_CHECKER] (all blocks are [Material.GOLD_BLOCK])
+     * @param[checker] New base block checker
      * @param[calledAsync] Called from async processing or not. (Default = false)
-     * @throws[IllegalArgumentException] when specified not a block type
-     * @since 5.0.9
+     * @since 5.5.0
      */
     @JvmStatic
     @JvmOverloads
-    fun setBaseBlock(type: Material, calledAsync: Boolean = false) {
-        if (!type.isBlock || type.isAir) {
-            throw IllegalArgumentException("'type' must meet 'Material#isBlock'.")
-        }
-
-        val currentValue: Material = BASE_BLOCK.getAndSet(type)
-        if (type != currentValue) {
+    fun setBaseBlockChecker(checker: BiFunction<UUID, Set<Block>, Boolean>, calledAsync: Boolean = false) {
+        val currentValue: BiFunction<UUID, Set<Block>, Boolean> = BASE_BLOCK_CHECKER.getAndSet(checker)
+        if (checker != currentValue) {
             CustomCrafterAPIPropertiesChangeEvent(
-                propertyName = CustomCrafterAPIPropertiesChangeEvent.PropertyKey.BASE_BLOCK.name,
+                propertyName = CustomCrafterAPIPropertiesChangeEvent.PropertyKey.BASE_BLOCK_CHECKER.name,
                 oldValue = CustomCrafterAPIPropertiesChangeEvent.Property(currentValue),
-                newValue = CustomCrafterAPIPropertiesChangeEvent.Property(type),
+                newValue = CustomCrafterAPIPropertiesChangeEvent.Property(checker),
                 isAsync = calledAsync
             ).callEvent()
         }
@@ -390,16 +407,23 @@ object CustomCrafterAPI {
 
     /**
      * Sets a new CraftUI designer if a specified is valid.
+     *
+     * The designer is validated with [CraftUIDesigner.Baked.validate]. If it is invalid,
+     * the current designer is kept and no event is fired.
      * @param[designer] New CraftUI designer
      * @param[calledAsync] Called from async processing or not. (Default = false)
+     * @return[ValidationResult] [ValidationResult.Valid] if set. Otherwise every violation found.
      * @since 5.0.16
      */
     @JvmStatic
     @JvmOverloads
-    fun setCraftUIDesigner(designer: CraftUIDesigner, calledAsync: Boolean = false) {
+    fun setCraftUIDesigner(designer: CraftUIDesigner, calledAsync: Boolean = false): ValidationResult {
         val nullContext = CraftUIDesigner.Context(player = null)
         val baked: CraftUIDesigner.Baked = designer.bake(nullContext)
-        baked.isValid()
+        val validation: ValidationResult = baked.validate()
+        if (!validation.isValid) {
+            return validation
+        }
 
         val currentValue: CraftUIDesigner = CRAFT_UI_DESIGNER.getAndSet(designer)
         CustomCrafterAPIPropertiesChangeEvent(
@@ -408,112 +432,11 @@ object CustomCrafterAPI {
             newValue = CustomCrafterAPIPropertiesChangeEvent.Property(designer),
             isAsync = calledAsync
         ).callEvent()
+        return validation
     }
 
 
-    /**
-     * Restriction level for recipe name duplication, applied during recipe registration.
-     *
-     * Introduced to prevent confusion when multiple recipes are displayed simultaneously.
-     *
-     * - [NOTHING]: No restriction.
-     * - [WEAK]: A recipe cannot be registered if an existing recipe has an exactly matching name.
-     * - [STRICT]: A recipe cannot be registered if its name, with all whitespace removed, matches an existing recipe name.
-     *
-     * @since 5.2.0
-     */
-    enum class NameStrictLevel(private val priority: Int) {
-        NOTHING(3),
-        WEAK(2),
-        STRICT(1);
-
-        /**
-         * Returns whether [targets] contains any element from [sources],
-         * evaluated at the level on which this method is called.
-         *
-         * @param[targets] Set of strings to check against
-         * @param[sources] Set of strings to look for
-         * @return[Boolean] `true` if any element of [sources] is matched in [targets] under this level
-         * @since 5.2.0
-         */
-        fun contains(targets: Set<String>, sources: Set<String>): Boolean {
-            return when (this) {
-                NOTHING -> false
-                WEAK -> targets.any { sources.contains(it) }
-                STRICT -> {
-                    fun removeSpaces(set: Set<String>): Set<String> {
-                        return set.map { entry -> entry.filterNot { c -> c.isWhitespace() } }.toSet()
-                    }
-                    removeSpaces(targets).any { e -> removeSpaces(sources).contains(e) }
-                }
-            }
-        }
-
-        /**
-         * Used by [CustomCrafterAPI.setRecipeNameStrictLevel] to determine whether the level
-         * can be changed from the current level to [tryValue].
-         * The level can only move in the stricter direction; loosening is not allowed.
-         *
-         * @param[tryValue] The target level to attempt to change to
-         * @return[NameStrictLevel] [tryValue] if the change is permitted, or the current level if not
-         * @since 5.2.0
-         */
-        fun tryChange(tryValue: NameStrictLevel): NameStrictLevel {
-            return if (this.priority > tryValue.priority) {
-                tryValue
-            } else {
-                this
-            }
-        }
-
-        /**
-         * Returns whether [pattern] matches [target], evaluated at the level on which this method is called.
-         * @param[target] The string to test
-         * @param[pattern] The string to match against
-         * @return[Boolean] `true` if [pattern] matches [target] under this level
-         * @since 5.2.0
-         */
-        fun matches(target: String, pattern: String): Boolean {
-            return when (this) {
-                NOTHING -> false
-                WEAK -> target == pattern
-                STRICT -> target.filterNot { it.isWhitespace() } == pattern.filterNot { it.isWhitespace() }
-            }
-        }
-
-        /**
-         * Returns whether [target] contains duplicate names according to this level.
-         *
-         * @param[target] List of strings to check for duplicates
-         * @return[Boolean] `true` if any duplicates are detected under this level
-         * @since 5.2.0
-         */
-        fun hasDuplicate(target: List<String>): Boolean {
-            if (this == NOTHING) {
-                return false
-            }
-
-            if (target.size != target.toSet().size) {
-                return true
-            }
-            if (this == WEAK) {
-                return false
-            }
-
-            val spaceRemoved: List<String> = target.map { str ->
-                str.filterNot { it.isWhitespace() }
-            }
-            return target.size != spaceRemoved.toSet().size
-        }
-    }
-
-    internal class CRecipeWrapper(
-        val recipe: CRecipe,
-        val pluginJarFileHash: Int,
-        val id: UUID = UUID.randomUUID()
-    )
-
-    private val recipes: ConcurrentHashMap<String, MutableList<CRecipeWrapper>> = ConcurrentHashMap()
+    private val recipes: ConcurrentHashMap<String, MutableList<CRecipe>> = ConcurrentHashMap()
 
     /**
      * Returns a set of all registered recipe names.
@@ -535,7 +458,6 @@ object CustomCrafterAPI {
     fun getRegisteredRecipeFromName(filter: (String) -> Boolean): List<CRecipe> {
         return recipes.entries.filter { (name, _) -> filter(name) }
             .flatMap { (_, list) -> list }
-            .map { it.recipe }
     }
 
     /**
@@ -550,66 +472,6 @@ object CustomCrafterAPI {
     }
 
     /**
-     * Returns recipes that are registered by given plugin instance.
-     * @param[plugin] Search plugin instance
-     * @return[List] list of matched recipes (`List<CRecipe>`)
-     * @since 5.2.0
-     */
-    @JvmStatic
-    fun getRegisteredRecipeFromPlugin(plugin: JavaPlugin): List<CRecipe> {
-        return recipes.entries.flatMap { (_, list) -> list }
-            .filter { it.pluginJarFileHash == plugin.hashCode() }
-            .map { it.recipe }
-    }
-
-
-    /**
-     * Default value of recipe-name-strict-level.
-     * @see[setRecipeNameStrictLevel]
-     * @since 5.2.0
-     */
-    @JvmField
-    val DEFAULT_RECIPE_NAME_STRICT_LEVEL = NameStrictLevel.NOTHING
-    private var recipeNameStrictLevel: AtomicReference<NameStrictLevel> = AtomicReference(DEFAULT_RECIPE_NAME_STRICT_LEVEL)
-
-    /**
-     * Returns current recipe-name-strict-level
-     * @return[NameStrictLevel] current level
-     * @since 5.2.0
-     */
-    @JvmStatic
-    fun getRecipeNameStrictLevel(): NameStrictLevel = recipeNameStrictLevel.get()
-
-    @VisibleForTesting
-    internal fun setRecipeNameStrictLevelDefault() {
-        recipeNameStrictLevel.set(DEFAULT_RECIPE_NAME_STRICT_LEVEL)
-    }
-
-    /**
-     * Sets the recipe name strict level.
-     *
-     * The level can only change in the stricter direction; loosening is not permitted.
-     * @param[level] Target strict level to apply
-     * @param[calledAsync] Called from async processing or not. (Default = false)
-     * @see[NameStrictLevel]
-     * @since 5.2.0
-     */
-    @JvmStatic
-    @JvmOverloads
-    fun setRecipeNameStrictLevel(level: NameStrictLevel, calledAsync: Boolean = false) {
-        val newLevel = recipeNameStrictLevel.get().tryChange(level)
-        val oldValue = recipeNameStrictLevel.getAndSet(newLevel)
-        if (newLevel != oldValue) {
-            CustomCrafterAPIPropertiesChangeEvent(
-                propertyName = CustomCrafterAPIPropertiesChangeEvent.PropertyKey.RECIPE_NAME_STRICT_LEVEL.name,
-                oldValue = CustomCrafterAPIPropertiesChangeEvent.Property(oldValue),
-                newValue = CustomCrafterAPIPropertiesChangeEvent.Property(newLevel),
-                isAsync = calledAsync
-            ).callEvent()
-        }
-    }
-
-    /**
      * Returns an immutable list of all registered recipes.
      *
      * The returned list cannot be modified.
@@ -618,111 +480,74 @@ object CustomCrafterAPI {
     @JvmStatic
     fun getRecipes(): List<CRecipe> {
         return synchronized(recipes) {
-            this.recipes.values.flatten().map { it.recipe }
+            this.recipes.values.flatten()
         }
     }
 
     /**
      * Registers the provided recipes and fires [RegisterCustomRecipeEvent].
      *
+     * Recipes are validated with [CRecipe.validate] first. If any of them is invalid,
+     * none of [recipes] is registered and the event is not fired.
+     *
+     * ```kotlin
+     * val result: ValidationResult = CustomCrafterAPI.registerRecipe(listOf(recipe))
+     * if (!result.isValid) {
+     *     result.messages().forEach { println(it) }
+     * }
+     * ```
+     *
      * @param[recipes] Recipes to register
-     * @param[plugin] Plugin instance registering the recipes
      * @param[calledAsync] Called from async processing or not. (Default = false)
-     * @throws[IllegalArgumentException] if [recipes] contains duplicate names under the current strict level
-     * @throws[IllegalStateException] if any recipe in [recipes] is invalid
+     * @return[ValidationResult] [ValidationResult.Valid] if registered. Otherwise every violation found,
+     *   including the case where [recipes] is empty.
      */
     @JvmStatic
     @JvmOverloads
     fun registerRecipe(
         recipes: List<CRecipe>,
-        plugin: JavaPlugin = CustomCrafter.getInstance(),
         calledAsync: Boolean = false
-    ) {
+    ): ValidationResult {
         if (recipes.isEmpty()) {
-            return
+            return ValidationResult.of(listOf(
+                IllegalArgumentException("[CustomCrafterAPI#registerRecipe] 'recipes' must not be empty.")
+            ))
         }
-        if (getRecipeNameStrictLevel().hasDuplicate(recipes.map { it.name })) {
-            throw IllegalArgumentException("'recipes' has duplicated name recipes. (current strict level: ${getRecipeNameStrictLevel().name})")
-        }
-        val builder = StringBuilder()
-        builder.append(System.lineSeparator())
-        var hasInvalid = false
-        recipes.forEach { recipe ->
-            try {
-                recipe.isValidRecipe()
-            } catch (e: Throwable) {
-                hasInvalid = true
-                val name: String = recipe.name.takeIf { name -> name.isNotBlank() } ?: "(Empty Name)"
-                builder.append("Recipe: $name, Error: ${e.message ?: "(Empty Error Message)"}")
-                builder.append(System.lineSeparator())
+
+        val reasons: List<Exception> = recipes.flatMap { recipe ->
+            val name: String = recipe.name.ifBlank { "(Empty Name)" }
+            recipe.validate().reasons.map { reason ->
+                IllegalStateException("Recipe: $name, Error: ${reason.message}", reason)
             }
         }
-        if (hasInvalid) {
-            throw IllegalStateException(builder.toString())
+        if (reasons.isNotEmpty()) {
+            return ValidationResult.of(reasons)
         }
 
         synchronized(this.recipes) {
-            if (getRecipeNameStrictLevel().contains(this.recipes.keys, recipes.map { it.name }.toSet())) {
-                throw IllegalArgumentException("Duplicated name found. (current strict level: ${getRecipeNameStrictLevel().name}")
-            }
             for (r in recipes) {
-                val wrapper = CRecipeWrapper(r, plugin.hashCode())
-                this.recipes[r.name]?.add(wrapper)
-                    ?: run { this.recipes[r.name] = Collections.synchronizedList(mutableListOf(wrapper)) }
+                this.recipes.getOrPut(r.name) { Collections.synchronizedList(mutableListOf()) }.add(r)
             }
         }
 
-        RegisterCustomRecipeEvent(recipes.toList(), plugin.pluginMeta, calledAsync).callEvent()
+        RegisterCustomRecipeEvent(recipes.toList(), calledAsync).callEvent()
+        return ValidationResult.Valid
     }
 
     /**
-     * Unregisters recipes that match the specified conditions.
+     * Unregisters every recipe whose name exactly matches [name], regardless of which plugin registered it.
      *
-     * If both [name] and [plugin] are `null`, all registered recipes are unregistered.
-     * @param[name] Target recipe name to filter by. If `null`, name is not used as a filter.
-     * @param[plugin] Plugin instance to filter by registering plugin.
-     *   Defaults to [CustomCrafter.getInstance], targeting recipes registered without an explicit plugin.
-     *   Pass `null` to exclude the plugin from the filter criteria.
+     * @param[name] Target recipe name
      * @param[calledAsync] Called from async processing or not. (Default = false)
+     * @see[unregisterAllRecipes]
      */
     @JvmStatic
     @JvmOverloads
-    fun unregisterRecipe(
-        name: String? = null,
-        plugin: JavaPlugin? = CustomCrafter.getInstance(),
-        calledAsync: Boolean = false
-    ) {
-        val unregisteredRecipes: MutableList<CRecipe> = mutableListOf()
-
-        if (name == null && plugin == null) {
-            unregisterAllRecipes()
-            return
+    fun unregisterRecipe(name: String, calledAsync: Boolean = false) {
+        val unregisteredRecipes: List<CRecipe> = synchronized(recipes) {
+            recipes.remove(name)?.toList().orEmpty()
         }
-
-        if (plugin != null) {
-            synchronized(recipes) {
-                recipes.forEach(Long.MAX_VALUE) { n, list ->
-                    val removeTargets: List<CRecipeWrapper> = list.filter { wrapper ->
-                        wrapper.pluginJarFileHash == plugin.hashCode() && (name?.equals(n) ?: true)
-                    }
-                    list.removeAll(removeTargets)
-                    unregisteredRecipes.addAll(removeTargets.map { it.recipe })
-                    if (list.isEmpty()) {
-                        recipes.remove(n)
-                    }
-                }
-            }
-            UnregisterCustomRecipeEvent(unregisteredRecipes.toList(), calledAsync).callEvent()
-            return
-        }
-
-        // name only filter
-        synchronized(recipes) {
-            recipes.remove(name)?.let { list ->
-                unregisteredRecipes.addAll(list.map { wrapper -> wrapper.recipe })
-            }
-        }
-        UnregisterCustomRecipeEvent(unregisteredRecipes.toList(), calledAsync).callEvent()
+        UnregisterCustomRecipeEvent(unregisteredRecipes, calledAsync).callEvent()
     }
 
     /**
@@ -735,7 +560,7 @@ object CustomCrafterAPI {
     fun unregisterAllRecipes(calledAsync: Boolean = false) {
         val removedRecipes: MutableList<CRecipe> = mutableListOf()
         synchronized(recipes) {
-            recipes.forEach { (_, wrappers) -> removedRecipes.addAll(wrappers.map { it.recipe }) }
+            recipes.forEach { (_, list) -> removedRecipes.addAll(list) }
             recipes.clear()
         }
         UnregisterCustomRecipeEvent(removedRecipes, calledAsync).callEvent()
@@ -762,19 +587,34 @@ object CustomCrafterAPI {
     /**
      * Sets the [AllCandidateUIDesigner].
      *
-     * Throws an exception if the [AllCandidateUIDesigner.Baked] produced by calling
-     * [AllCandidateUIDesigner.bakeWithEmptyContext] on [designer] fails [AllCandidateUIDesigner.Baked.isValid].
+     * The [AllCandidateUIDesigner.Baked] produced by calling [AllCandidateUIDesigner.bakeWithEmptyContext]
+     * on [designer] is validated with [AllCandidateUIDesigner.Baked.validate]. If it is invalid,
+     * the current designer is kept and no event is fired.
      * @param[designer] The new designer to set
+     * @return[ValidationResult] [ValidationResult.Valid] if set. Otherwise every violation found.
      * @since 5.2.0
      */
     @JvmStatic
-    fun setAllCandidateUIDesigner(designer: AllCandidateUIDesigner) {
-        designer.bakeWithEmptyContext().isValid()
+    fun setAllCandidateUIDesigner(designer: AllCandidateUIDesigner): ValidationResult {
+        val validation: ValidationResult = designer.bakeWithEmptyContext().validate()
+        if (!validation.isValid) {
+            return validation
+        }
         val oldDesigner = allCandidateUIDesigner.getAndSet(designer)
         CustomCrafterAPIPropertiesChangeEvent(
             propertyName = CustomCrafterAPIPropertiesChangeEvent.PropertyKey.ALL_CANDIDATE_UI_DESIGNER.name,
             oldValue = CustomCrafterAPIPropertiesChangeEvent.Property(oldDesigner),
             newValue = CustomCrafterAPIPropertiesChangeEvent.Property(designer)
         ).callEvent()
+        return validation
     }
+
+    /**
+     * Returns AsyncAPI (FoliaLib) instance.
+     *
+     * @return[FoliaLib] AsyncAPI (FoliaLib) instance
+     * @since 5.5.0
+     */
+    @JvmStatic
+    fun getAsyncAPIInstance(): FoliaLib = InternalAPI.foliaLib
 }

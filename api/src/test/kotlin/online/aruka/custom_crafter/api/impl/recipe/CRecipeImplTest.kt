@@ -1,5 +1,6 @@
 package online.aruka.custom_crafter.api.impl.recipe
 
+import org.junit.jupiter.api.Assertions.assertNull
 import io.github.sakaki_aruka.customcrafter.matter.CMatterImpl
 import io.github.sakaki_aruka.customcrafter.recipe.CRecipeImpl
 import org.bukkit.Material
@@ -33,7 +34,7 @@ object CRecipeImplTest {
             CRecipeImpl.shapeless(
                 name = "",
                 items = emptyList()
-            )
+            )!!
         }
     }
 
@@ -43,7 +44,7 @@ object CRecipeImplTest {
             CRecipeImpl.shapeless(
                 name = "",
                 items = List(37) { CMatterImpl.single(Material.STONE) }
-            )
+            )!!
         }
     }
 
@@ -53,12 +54,12 @@ object CRecipeImplTest {
             name = "",
             candidate = setOf(Material.AIR)
         )
-        assertThrows<IllegalStateException> {
+        assertNull(
             CRecipeImpl.shapeless(
                 name = "",
                 items = listOf(air)
             )
-        }
+        )
     }
 
     @Test
@@ -67,12 +68,12 @@ object CRecipeImplTest {
             name = "",
             candidate = setOf(Material.WATER)
         )
-        assertThrows<IllegalStateException> {
+        assertNull(
             CRecipeImpl.shapeless(
                 name = "",
                 items = listOf(notItem)
             )
-        }
+        )
     }
 
     @Test
@@ -82,7 +83,7 @@ object CRecipeImplTest {
             CRecipeImpl.shapeless(
                 name = "",
                 listOf(matter)
-            )
+            )!!
         }
     }
 }

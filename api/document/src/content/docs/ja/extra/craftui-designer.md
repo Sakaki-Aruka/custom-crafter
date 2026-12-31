@@ -137,9 +137,15 @@ val baked: CraftUIDesigner.Baked = myDesigner.bake(context)
 |----------|------|
 | `apply(ui: Inventory)` | インベントリにボタン・空白スロットのアイテムを配置する |
 | `craftSlots()` | クラフト可能な 36 スロットの座標リストを返す |
-| `isValid()` | クラフトスロットが 6×6 の正方形かどうか検証する |
+| `validate()` | クラフトスロットが 6×6 の正方形かどうかなどを検証し、`ValidationResult` を返す |
 
 :::note
-`setCraftUIDesigner` を呼び出すと、内部的に `designer.bake(Context(player = null))` が実行され `isValid()` のチェックが行われます。
-クラフトスロットが 36 個の 6×6 正方形を成さない場合は例外がスローされ、デザイナーの設定は失敗します。
+`setCraftUIDesigner` を呼び出すと、内部的に `designer.bake(Context(player = null))` が実行され `validate()` のチェックが行われます。
+クラフトスロットが 36 個の 6×6 正方形を成さない場合は `ValidationResult.Invalid` が返り、デザイナーは変更されません。
+:::
+
+:::caution
+`setCraftUIDesigner` が検証するのは `player = null` のコンテキストで bake した結果だけです。
+プレイヤーごとに異なるデザインを返す場合はクラフト UI を開く際にそのプレイヤー向けのデザインが改めて検証されます。
+このとき不正なデザインが見つかると `IllegalArgumentException` がスローされて UI は開きません (5.4.0 以前は `IllegalStateException`)。
 :::

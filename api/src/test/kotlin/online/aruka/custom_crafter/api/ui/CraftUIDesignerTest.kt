@@ -1,5 +1,7 @@
 package online.aruka.custom_crafter.api.ui
 
+import online.aruka.custom_crafter.api.assertInvalid
+import online.aruka.custom_crafter.api.assertValid
 import io.github.sakaki_aruka.customcrafter.ui.CraftUIDesigner
 import io.github.sakaki_aruka.customcrafter.recipe.CoordinateComponent
 import io.github.sakaki_aruka.customcrafter.ui.CraftUIDesigner.Companion.bake
@@ -11,8 +13,6 @@ import org.bukkit.inventory.ItemStack
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
-import org.junit.jupiter.api.assertDoesNotThrow
-import org.junit.jupiter.api.assertThrows
 import org.mockbukkit.mockbukkit.MockBukkit
 import org.mockbukkit.mockbukkit.ServerMock
 import org.mockbukkit.mockbukkit.world.WorldMock
@@ -59,7 +59,7 @@ object CraftUIDesignerTest {
                 .containsAll(anonymous.bake(CraftUIDesigner.Context()).craftSlots())
         )
 
-        assertDoesNotThrow { anonymous.bake(CraftUIDesigner.Context()).isValid() }
+        assertValid(anonymous.bake(CraftUIDesigner.Context()).validate())
     }
 
     @Test
@@ -70,7 +70,7 @@ object CraftUIDesignerTest {
             blankSlots = emptyMap()
         )
 
-        assertThrows<IllegalStateException> { baked.isValid() }
+        assertInvalid<IllegalStateException>(baked.validate())
     }
 
     @Test
@@ -82,7 +82,7 @@ object CraftUIDesignerTest {
                 .associateWith { ItemStack.of(Material.STONE) }
         )
 
-        assertThrows<IllegalStateException> { baked.isValid() }
+        assertInvalid<IllegalStateException>(baked.validate())
     }
 
     @Test
@@ -97,7 +97,7 @@ object CraftUIDesignerTest {
                 .map { CoordinateComponent.fromIndex(it) }
                 .associateWith { ItemStack.of(Material.STONE) }
         )
-        assertThrows<IllegalStateException> { baked.isValid() }
+        assertInvalid<IllegalStateException>(baked.validate())
     }
 
     @Test
@@ -110,7 +110,7 @@ object CraftUIDesignerTest {
                 .associateWith { ItemStack.empty() }
         )
 
-        assertThrows<IllegalStateException> { baked.isValid() }
+        assertInvalid<IllegalStateException>(baked.validate())
     }
 
     @Test
@@ -123,7 +123,7 @@ object CraftUIDesignerTest {
                 .associateWith { ItemStack.of(Material.STONE) }
         )
 
-        assertDoesNotThrow { baked.isValid() }
+        assertValid(baked.validate())
     }
 
     @Test

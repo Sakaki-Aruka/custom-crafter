@@ -1,5 +1,6 @@
 package online.aruka.custom_crafter.api.ui
 
+import online.aruka.custom_crafter.api.assertInvalid
 import io.github.sakaki_aruka.customcrafter.recipe.CoordinateComponent
 import io.github.sakaki_aruka.customcrafter.ui.AllCandidateUIDesigner
 import io.github.sakaki_aruka.customcrafter.ui.AllCandidateUIDesigner.Companion.bakeWithEmptyContext
@@ -8,7 +9,6 @@ import org.bukkit.inventory.ItemStack
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
-import org.junit.jupiter.api.assertThrows
 import org.mockbukkit.mockbukkit.MockBukkit
 import org.mockbukkit.mockbukkit.ServerMock
 import org.mockbukkit.mockbukkit.world.WorldMock
@@ -35,7 +35,7 @@ object AllCandidateUIDesignerTest {
             }
         }
 
-        assertThrows<IllegalStateException> { empty.bakeWithEmptyContext().isValid() }
+        assertInvalid<IllegalStateException>(empty.bakeWithEmptyContext().validate())
     }
 
     @Test
@@ -46,7 +46,7 @@ object AllCandidateUIDesignerTest {
             }
         }
 
-        assertThrows<IllegalStateException> { oversize.bakeWithEmptyContext().isValid() }
+        assertInvalid<IllegalStateException>(oversize.bakeWithEmptyContext().validate())
     }
 
     @Test
@@ -56,7 +56,7 @@ object AllCandidateUIDesignerTest {
                 return CoordinateComponent(-1, 0) to ItemStack.of(Material.STONE)
             }
         }
-        assertThrows<IllegalStateException> { previous.bakeWithEmptyContext().isValid() }
+        assertInvalid<IllegalStateException>(previous.bakeWithEmptyContext().validate())
     }
 
     @Test
@@ -73,6 +73,6 @@ object AllCandidateUIDesignerTest {
         // recipe slots set contains (0, 0)
         // and previous button placed (0, 0)
 
-        assertThrows<IllegalStateException> { duplicated.bakeWithEmptyContext().isValid() }
+        assertInvalid<IllegalStateException>(duplicated.bakeWithEmptyContext().validate())
     }
 }

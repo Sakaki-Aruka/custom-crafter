@@ -1,6 +1,8 @@
 package online.aruka.custom_crafter.demo
 
 import io.github.sakaki_aruka.customcrafter.CustomCrafterAPI
+import io.github.sakaki_aruka.customcrafter.recipe.CRecipe
+import io.github.sakaki_aruka.customcrafter.util.ValidationResult
 import online.aruka.custom_crafter.demo.listener.CraftFailureListener
 import online.aruka.custom_crafter.demo.listener.CreateCustomItemListener
 import online.aruka.custom_crafter.demo.listener.CustomCrafterAPIPropertiesChangeListener
@@ -32,24 +34,34 @@ class Demo : JavaPlugin() {
         Bukkit.getPluginManager().registerEvents(CraftFailureListener(), this)
 
         // register shaped recipes
-        CustomCrafterAPI.registerRecipe(listOf(
+        register(listOf(
             ShapedRecipeProvider.enchantedGoldenApple(),
             ShapedRecipeProvider.wateredBottles(),
             ShapedRecipeProvider.moreWateredBottles(),
             ShapedRecipeProvider.infinityIronBlockCore(),
             ShapedRecipeProvider.infinityIronBlock(),
             OverLimitEnchantedBook.onlyEfficiency()
-        ), plugin)
+        ))
 
         // register shapeless recipes
-        CustomCrafterAPI.registerRecipe(listOf(
+        register(listOf(
             ShapelessRecipeProvider.glowBerry(),
             ShapelessRecipeProvider.infinityIronBlockExtract(),
             ShapelessRecipeProvider.extractPotion(),
             DyeMixin.mixWithoutBlack()
-        ), plugin)
+        ))
 
-        CustomCrafterAPI.setCraftUIDesigner(CraftUI())
+        warnIfInvalid(CustomCrafterAPI.setCraftUIDesigner(CraftUI()))
+    }
+
+    private fun register(recipes: List<CRecipe>) {
+        warnIfInvalid(CustomCrafterAPI.registerRecipe(recipes))
+    }
+
+    private fun warnIfInvalid(result: ValidationResult) {
+        if (!result.isValid) {
+            result.reasons.forEach { reason -> this.logger.warning(reason.message) }
+        }
     }
 
     override fun onDisable() {

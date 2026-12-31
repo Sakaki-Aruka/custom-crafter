@@ -1,38 +1,40 @@
 package online.aruka.custom_crafter.api
 
+import online.aruka.custom_crafter.api.assertInvalid
+import online.aruka.custom_crafter.api.assertValid
 import io.github.sakaki_aruka.customcrafter.CustomCrafterAPI
 import io.github.sakaki_aruka.customcrafter.matter.CMatter
 import io.github.sakaki_aruka.customcrafter.matter.CMatterImpl
 import io.github.sakaki_aruka.customcrafter.recipe.CRecipe
 import io.github.sakaki_aruka.customcrafter.recipe.CRecipeImpl
+import io.github.sakaki_aruka.customcrafter.ui.AllCandidateUIDesigner
 import io.github.sakaki_aruka.customcrafter.ui.CraftUIDesigner
 import io.github.sakaki_aruka.customcrafter.recipe.CoordinateComponent
 import io.github.sakaki_aruka.customcrafter.util.Converter.toComponent
 import net.kyori.adventure.text.Component
 import org.bukkit.Material
+import org.bukkit.block.Block
 import org.bukkit.inventory.ItemStack
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.Assertions.assertTrue
-import org.junit.jupiter.api.assertDoesNotThrow
 import org.junit.jupiter.api.assertThrows
 import org.mockbukkit.mockbukkit.MockBukkit
 import org.mockbukkit.mockbukkit.ServerMock
-import org.mockbukkit.mockbukkit.plugin.PluginMock
 import org.mockbukkit.mockbukkit.world.WorldMock
+import java.util.UUID
+import java.util.function.BiFunction
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 
 internal object CustomCrafterAPITest {
 
     private lateinit var server: ServerMock
-    private lateinit var plugin: PluginMock
 
     @BeforeEach
     fun setup() {
         server = MockBukkit.mock()
-        plugin = MockBukkit.createMockPlugin()
         server.addWorld(WorldMock())
     }
 
@@ -55,20 +57,27 @@ internal object CustomCrafterAPITest {
     }
 
     @Test
-    fun baseBlockTypeTest() {
-        assertThrows<IllegalArgumentException> {
-            CustomCrafterAPI.setBaseBlock(Material.AIR)
+    fun baseBlockCheckerTest() {
+        assertTrue(CustomCrafterAPI.getBaseBlockChecker() === CustomCrafterAPI.DEFAULT_BASE_BLOCK_CHECKER)
+
+        val world = server.addSimpleWorld("base_block_checker_test")
+        val gold = world.getBlockAt(0, 0, 0).apply { type = Material.GOLD_BLOCK }
+        val diamond = world.getBlockAt(1, 0, 0).apply { type = Material.DIAMOND_BLOCK }
+        val id = UUID.randomUUID()
+
+        assertTrue(CustomCrafterAPI.getBaseBlockChecker().apply(id, setOf(gold)))
+        assertFalse(CustomCrafterAPI.getBaseBlockChecker().apply(id, setOf(gold, diamond)))
+
+        val checker: BiFunction<UUID, Set<Block>, Boolean> = BiFunction { _, blocks ->
+            blocks.all { b -> b.type == Material.DIAMOND_BLOCK }
         }
+        CustomCrafterAPI.setBaseBlockChecker(checker)
+        assertTrue(CustomCrafterAPI.getBaseBlockChecker() === checker)
+        assertTrue(CustomCrafterAPI.getBaseBlockChecker().apply(id, setOf(diamond)))
+        assertFalse(CustomCrafterAPI.getBaseBlockChecker().apply(id, setOf(gold)))
 
-        assertThrows<IllegalArgumentException> {
-            CustomCrafterAPI.setBaseBlock(Material.GOLD_INGOT)
-        }
-
-        CustomCrafterAPI.setBaseBlock(Material.DIAMOND_BLOCK)
-        assertTrue(CustomCrafterAPI.getBaseBlock() == Material.DIAMOND_BLOCK)
-
-        CustomCrafterAPI.setBaseBlock(CustomCrafterAPI.DEFAULT_BASE_BLOCK)
-        assertTrue(CustomCrafterAPI.getBaseBlock() == Material.GOLD_BLOCK)
+        CustomCrafterAPI.setBaseBlockChecker(CustomCrafterAPI.DEFAULT_BASE_BLOCK_CHECKER)
+        assertTrue(CustomCrafterAPI.getBaseBlockChecker() === CustomCrafterAPI.DEFAULT_BASE_BLOCK_CHECKER)
     }
 
     @Test
@@ -90,65 +99,44 @@ internal object CustomCrafterAPITest {
             }
         }
 
-        CustomCrafterAPI.setCraftUIDesigner(anonymous)
+        assertValid(CustomCrafterAPI.setCraftUIDesigner(anonymous))
 
         val nullContext = CraftUIDesigner.Context()
         assertTrue((0..<54).filter { it % 9 > 5 }.map { CoordinateComponent.fromIndex(it) }
             .containsAll(CustomCrafterAPI.getCraftUIDesigner().blankSlots(nullContext).keys)
         )
 
-        CustomCrafterAPI.setCraftUIDesigner(CustomCrafterAPI.DEFAULT_CRAFT_UI_DESIGNER)
+        assertValid(CustomCrafterAPI.setCraftUIDesigner(CustomCrafterAPI.DEFAULT_CRAFT_UI_DESIGNER))
     }
 
     @Test
-    fun nameStrictLevelMatchTest() {
-        assertFalse(CustomCrafterAPI.NameStrictLevel.NOTHING.matches("abc", "abc"))
-        assertFalse(CustomCrafterAPI.NameStrictLevel.NOTHING.matches("abc", "a b c"))
+    fun invalidCraftUIDesignerIsNotSet() {
+        val noBlankSlots = object : CraftUIDesigner {
+            override fun title(context: CraftUIDesigner.Context): Component = "".toComponent()
 
-        assertTrue(CustomCrafterAPI.NameStrictLevel.WEAK.matches("abc", "abc"))
-        assertFalse(CustomCrafterAPI.NameStrictLevel.WEAK.matches("abc", "a b c"))
+            override fun makeButton(context: CraftUIDesigner.Context): Pair<CoordinateComponent, ItemStack> {
+                return CoordinateComponent.fromIndex(35) to ItemStack.of(Material.STONE)
+            }
 
-        assertTrue(CustomCrafterAPI.NameStrictLevel.STRICT.matches("abc", "abc"))
-        assertTrue(CustomCrafterAPI.NameStrictLevel.STRICT.matches("abc", "a b c"))
+            override fun blankSlots(context: CraftUIDesigner.Context): Map<CoordinateComponent, ItemStack> {
+                return emptyMap()
+            }
+        }
+        val before: CraftUIDesigner = CustomCrafterAPI.getCraftUIDesigner()
+
+        assertInvalid<IllegalStateException>(CustomCrafterAPI.setCraftUIDesigner(noBlankSlots))
+        assertTrue(CustomCrafterAPI.getCraftUIDesigner() === before)
     }
 
     @Test
-    fun nameStrictLevelContainsTest() {
-        val target = setOf("abc")
-        val source1 = setOf("abc")
-        val source2 = setOf("a b c")
-        val source3 = setOf("ABC")
+    fun invalidAllCandidateUIDesignerIsNotSet() {
+        val noRecipeSlots = object : AllCandidateUIDesigner {
+            override fun recipeSlots(context: AllCandidateUIDesigner.Context): Set<CoordinateComponent> = emptySet()
+        }
+        val before: AllCandidateUIDesigner = CustomCrafterAPI.getAllCandidateUIDesigner()
 
-        assertFalse(CustomCrafterAPI.NameStrictLevel.NOTHING.contains(target, source1))
-        assertFalse(CustomCrafterAPI.NameStrictLevel.NOTHING.contains(target, source2))
-        assertFalse(CustomCrafterAPI.NameStrictLevel.NOTHING.contains(target, source3))
-
-        assertTrue(CustomCrafterAPI.NameStrictLevel.WEAK.contains(target, source1))
-        assertFalse(CustomCrafterAPI.NameStrictLevel.WEAK.contains(target, source2))
-        assertFalse(CustomCrafterAPI.NameStrictLevel.WEAK.contains(target, source3))
-
-        assertTrue(CustomCrafterAPI.NameStrictLevel.STRICT.contains(target, source1))
-        assertTrue(CustomCrafterAPI.NameStrictLevel.STRICT.contains(target, source2))
-        assertFalse(CustomCrafterAPI.NameStrictLevel.STRICT.contains(target, source3))
-    }
-
-    @Test
-    fun nameStrictLevelHasDuplicateTest() {
-        val list1 = listOf("abc", "a b c")
-        val list2 = listOf("abc", "abc")
-        val list3 = listOf("abc", "ABC")
-
-        assertFalse(CustomCrafterAPI.NameStrictLevel.NOTHING.hasDuplicate(list1))
-        assertFalse(CustomCrafterAPI.NameStrictLevel.NOTHING.hasDuplicate(list2))
-        assertFalse(CustomCrafterAPI.NameStrictLevel.NOTHING.hasDuplicate(list3))
-
-        assertFalse(CustomCrafterAPI.NameStrictLevel.WEAK.hasDuplicate(list1))
-        assertTrue(CustomCrafterAPI.NameStrictLevel.WEAK.hasDuplicate(list2))
-        assertFalse(CustomCrafterAPI.NameStrictLevel.WEAK.hasDuplicate(list3))
-
-        assertTrue(CustomCrafterAPI.NameStrictLevel.STRICT.hasDuplicate(list1))
-        assertTrue(CustomCrafterAPI.NameStrictLevel.STRICT.hasDuplicate(list2))
-        assertFalse(CustomCrafterAPI.NameStrictLevel.STRICT.hasDuplicate(list3))
+        assertInvalid<IllegalStateException>(CustomCrafterAPI.setAllCandidateUIDesigner(noRecipeSlots))
+        assertTrue(CustomCrafterAPI.getAllCandidateUIDesigner() === before)
     }
 
     private fun registerFiftyRecipes() {
@@ -156,7 +144,7 @@ internal object CustomCrafterAPITest {
             CoordinateComponent(0, 0) to CMatterImpl.of(Material.STONE)
         )
         val recipes: List<CRecipe> = (0..<50).map { t -> CRecipeImpl(t.toString(), items, CRecipe.Type.SHAPED) }
-        CustomCrafterAPI.registerRecipe(recipes, plugin)
+        assertValid(CustomCrafterAPI.registerRecipe(recipes))
     }
 
     @Test
@@ -167,7 +155,24 @@ internal object CustomCrafterAPITest {
     }
 
     @Test
-    fun ignoreDuplicatedNamedRecipes() {
+    fun registerRecipeRegistersNothingWhenAnyRecipeIsInvalid() {
+        val items: Map<CoordinateComponent, CMatter> = mapOf(
+            CoordinateComponent(0, 0) to CMatterImpl.of(Material.STONE)
+        )
+        val valid = CRecipeImpl("valid", items, CRecipe.Type.SHAPED)
+        val invalid = CRecipeImpl("invalid", emptyMap(), CRecipe.Type.SHAPED)
+
+        assertInvalid<IllegalStateException>(CustomCrafterAPI.registerRecipe(listOf(valid, invalid)))
+        assertEquals(0, CustomCrafterAPI.getRecipes().size)
+    }
+
+    @Test
+    fun registerRecipeRejectsEmptyList() {
+        assertInvalid<IllegalArgumentException>(CustomCrafterAPI.registerRecipe(emptyList()))
+    }
+
+    @Test
+    fun allowDuplicatedNamedRecipes() {
         val items: Map<CoordinateComponent, CMatter> = mapOf(
             CoordinateComponent(0, 0) to CMatterImpl.of(Material.STONE)
         )
@@ -177,21 +182,15 @@ internal object CustomCrafterAPITest {
         val space0 = CRecipeImpl("abc", items, CRecipe.Type.SHAPED)
         val space1 = CRecipeImpl("a b c", items, CRecipe.Type.SHAPED)
 
-        CustomCrafterAPI.setRecipeNameStrictLevel(CustomCrafterAPI.NameStrictLevel.NOTHING)
-        assertDoesNotThrow { CustomCrafterAPI.registerRecipe(listOf(same0, same1), plugin) }
-        assertDoesNotThrow { CustomCrafterAPI.registerRecipe(listOf(space0, space1), plugin) }
-        CustomCrafterAPI.unregisterAllRecipes()
+        assertValid(CustomCrafterAPI.registerRecipe(listOf(same0, same1)))
+        assertValid(CustomCrafterAPI.registerRecipe(listOf(space0, space1)))
+        assertEquals(4, CustomCrafterAPI.getRecipes().size)
+        assertEquals(2, CustomCrafterAPI.getRegisteredRecipeFromName("0").size)
 
-        CustomCrafterAPI.setRecipeNameStrictLevel(CustomCrafterAPI.NameStrictLevel.WEAK)
-        assertThrows<IllegalArgumentException> { CustomCrafterAPI.registerRecipe(listOf(same0, same1), plugin) }
-        assertDoesNotThrow { CustomCrafterAPI.registerRecipe(listOf(space0, space1), plugin) }
+        // duplicates of already registered names are also accepted
+        assertValid(CustomCrafterAPI.registerRecipe(listOf(same0)))
+        assertEquals(3, CustomCrafterAPI.getRegisteredRecipeFromName("0").size)
         CustomCrafterAPI.unregisterAllRecipes()
-
-        CustomCrafterAPI.setRecipeNameStrictLevel(CustomCrafterAPI.NameStrictLevel.STRICT)
-        assertThrows<IllegalArgumentException> { CustomCrafterAPI.registerRecipe(listOf(same0, same1), plugin) }
-        assertThrows<IllegalArgumentException> { CustomCrafterAPI.registerRecipe(listOf(space0, space1), plugin) }
-        CustomCrafterAPI.unregisterAllRecipes()
-        CustomCrafterAPI.setRecipeNameStrictLevelDefault()
     }
 
     @Test
@@ -222,28 +221,30 @@ internal object CustomCrafterAPITest {
     }
 
     @Test
-    fun getRegisteredRecipeFromPluginTest() {
+    fun unregisterRecipeTest() {
         registerFiftyRecipes()
 
-        assertEquals(50, CustomCrafterAPI.getRegisteredRecipeFromPlugin(plugin).size)
+        CustomCrafterAPI.unregisterRecipe("-")
+        assertEquals(50, CustomCrafterAPI.getRecipes().size)
+
+        CustomCrafterAPI.unregisterRecipe("0")
+        assertEquals(49, CustomCrafterAPI.getRecipes().size)
+        assertFalse(CustomCrafterAPI.getRegisteredRecipeNames().contains("0"))
 
         CustomCrafterAPI.unregisterAllRecipes()
     }
 
     @Test
-    fun unregisterRecipeTest() {
-        registerFiftyRecipes()
+    fun unregisterRecipeRemovesEverySameNamedRecipe() {
+        val items: Map<CoordinateComponent, CMatter> = mapOf(
+            CoordinateComponent(0, 0) to CMatterImpl.of(Material.STONE)
+        )
+        assertValid(CustomCrafterAPI.registerRecipe(listOf(CRecipeImpl("same", items, CRecipe.Type.SHAPED))))
+        assertValid(CustomCrafterAPI.registerRecipe(listOf(CRecipeImpl("same", items, CRecipe.Type.SHAPED))))
+        assertEquals(2, CustomCrafterAPI.getRecipes().size)
 
-        CustomCrafterAPI.unregisterRecipe(name = "-", plugin = plugin)
-        assertEquals(50, CustomCrafterAPI.getRecipes().size)
-
-        CustomCrafterAPI.unregisterRecipe(name = "0", plugin = plugin)
-        assertEquals(49, CustomCrafterAPI.getRecipes().size)
-
-        CustomCrafterAPI.unregisterRecipe(plugin = plugin)
+        CustomCrafterAPI.unregisterRecipe("same")
         assertTrue(CustomCrafterAPI.getRecipes().isEmpty())
-
-        CustomCrafterAPI.unregisterAllRecipes()
     }
 
     // MockBukkit error

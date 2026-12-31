@@ -1,5 +1,7 @@
 package online.aruka.custom_crafter.api.`object`
 
+import online.aruka.custom_crafter.api.assertInvalid
+import online.aruka.custom_crafter.api.assertValid
 import io.github.sakaki_aruka.customcrafter.recipe.CRecipe
 import io.github.sakaki_aruka.customcrafter.recipe.CRecipePredicate
 import io.github.sakaki_aruka.customcrafter.result.ResultSupplier
@@ -15,8 +17,6 @@ import org.bukkit.inventory.ItemStack
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
-import org.junit.jupiter.api.assertDoesNotThrow
-import org.junit.jupiter.api.assertThrows
 import org.mockbukkit.mockbukkit.MockBukkit
 import org.mockbukkit.mockbukkit.ServerMock
 import org.mockbukkit.mockbukkit.world.WorldMock
@@ -46,7 +46,7 @@ object CRecipeTest {
             items = emptyMap(),
             type = CRecipe.Type.SHAPELESS
         )
-        assertThrows<IllegalStateException> { empty.isValidRecipe() }
+        assertInvalid<IllegalStateException>(empty.validate())
     }
 
     @Test
@@ -58,7 +58,7 @@ object CRecipeTest {
                 CoordinateComponent.fromIndex(i) to matter },
             type = CRecipe.Type.SHAPELESS
         )
-        assertThrows<IllegalStateException> { over.isValidRecipe() }
+        assertInvalid<IllegalStateException>(over.validate())
     }
 
     @Test
@@ -72,7 +72,7 @@ object CRecipeTest {
             items = mapOf(CoordinateComponent(0, 0) to airMatter),
             type = CRecipe.Type.SHAPELESS
         )
-        assertThrows<IllegalStateException> { containsAir.isValidRecipe() }
+        assertInvalid<IllegalStateException>(containsAir.validate())
     }
 
     @Test
@@ -86,8 +86,8 @@ object CRecipeTest {
             items = mapOf(CoordinateComponent(0, 0) to notItem),
             type = CRecipe.Type.SHAPELESS
         )
-        assertThrows<IllegalStateException> { containsNotItem.isValidRecipe() }
-        assertThrows<IllegalStateException> { notItem.isValidMatter() }
+        assertInvalid<IllegalStateException>(containsNotItem.validate())
+        assertInvalid<IllegalStateException>(notItem.validate())
     }
 
     @Test
@@ -98,7 +98,7 @@ object CRecipeTest {
             items = mapOf(CoordinateComponent(0, 0) to matter),
             type = CRecipe.Type.SHAPELESS
         )
-        assertDoesNotThrow { recipe.isValidRecipe() }
+        assertValid(recipe.validate())
     }
 
     @Test

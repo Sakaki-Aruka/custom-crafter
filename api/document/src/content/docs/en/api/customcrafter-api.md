@@ -75,18 +75,12 @@ val filtered: List<CRecipe> = CustomCrafterAPI.getRegisteredRecipeFromName { it.
 val exact: List<CRecipe> = CustomCrafterAPI.getRegisteredRecipeFromName("stone-to-coal")
 ```
 
-`getRegisteredRecipeFromPlugin(plugin)` returns all recipes registered by the specified plugin instance.
-
-```kotlin
-val mine: List<CRecipe> = CustomCrafterAPI.getRegisteredRecipeFromPlugin(this)
-```
-
 ### Registering recipes
 
-Use `registerRecipe(recipes: List<CRecipe>, plugin: JavaPlugin)` to register recipes.
+Use `registerRecipe(recipes: List<CRecipe>)` to register recipes.
 
-- Validation via `CRecipe.isValidRecipe()` is performed at registration time; an `IllegalStateException` is thrown if validation fails.
-- If the current `RecipeNameStrictLevel` detects a duplicate name, an `IllegalArgumentException` is thrown.
+- Validation via `CRecipe.validate()` is performed at registration time, and a `ValidationResult` is returned. If any recipe is invalid (or `recipes` is empty), nothing is registered and `reasons` tells why. No exception is thrown, so check the returned value.
+- Recipe names are not restricted; multiple recipes may share the same name.
 - After a successful registration, `RegisterCustomRecipeEvent` is fired.
 
 ```kotlin
@@ -98,33 +92,30 @@ val recipe = CRecipeImpl(
     type = CRecipe.Type.SHAPED
 )
 
-CustomCrafterAPI.registerRecipe(listOf(recipe))
+val result: ValidationResult = CustomCrafterAPI.registerRecipe(listOf(recipe))
+if (!result.isValid) {
+    result.reasons.forEach { println(it.message) }
+}
 ```
 
 ### Deregistering recipes
 
-Use `unregisterRecipe(name: String?, plugin: JavaPlugin?)` to deregister recipes matching the given conditions.
+Use `unregisterRecipe(name: String)` to deregister every recipe whose name exactly matches.
 `unregisterAllRecipes()` deregisters all recipes at once.
 Both fire an `UnregisterCustomRecipeEvent`.
 
-| Argument | Default | Behavior when `null` |
-|----------|---------|----------------------|
-| `name` | — | Name is not used as a filter |
-| `plugin` | `CustomCrafter.getInstance()` | Plugin is not used as a filter. When both are `null`, all recipes are deregistered |
-
 ```kotlin
-// Deregister a recipe by name (registered by the default plugin)
-CustomCrafterAPI.unregisterRecipe(name = "stone-to-coal")
-
-// Deregister all recipes registered by a specific plugin
-CustomCrafterAPI.unregisterRecipe(plugin = myPlugin)
-
-// Deregister all recipes regardless of plugin
-CustomCrafterAPI.unregisterRecipe(name = null, plugin = null)
+// Deregister recipes by name
+CustomCrafterAPI.unregisterRecipe("stone-to-coal")
 
 // Deregister all recipes
 CustomCrafterAPI.unregisterAllRecipes()
 ```
+
+:::caution
+Neither function distinguishes which plugin registered a recipe, so recipes registered by other plugins are deregistered as well.
+To deregister only your own recipes, give them names that do not collide with those of other plugins.
+:::
 
 ---
 
@@ -134,25 +125,28 @@ Each configuration property has a corresponding `DEFAULT_XXX` constant.
 To reset a property to its default value, pass the constant to the `set` method:
 
 ```kotlin
-CustomCrafterAPI.setBaseBlock(CustomCrafterAPI.DEFAULT_BASE_BLOCK)
+CustomCrafterAPI.setBaseBlockChecker(CustomCrafterAPI.DEFAULT_BASE_BLOCK_CHECKER)
 ```
 
 When a configuration value is changed, `CustomCrafterAPIPropertiesChangeEvent` is fired.
 The second argument of `setXxx(value, calledAsync = false)` should be set to `true` when calling from an asynchronous thread.
 
-### BaseBlock
+### BaseBlockChecker
 
-The type of block that, when placed directly beneath a crafting table, triggers the dedicated UI to open.
-Default: `Material.GOLD_BLOCK` (`DEFAULT_BASE_BLOCK`).
-If a non-block `Material` is specified, an `IllegalArgumentException` is thrown.
+A `BiFunction<UUID, Set<Block>, Boolean>` that decides whether the dedicated UI opens when a player right-clicks a crafting table.
+It receives the UUID of the clicking player and the blocks placed directly beneath the crafting table (`BaseBlockSide × BaseBlockSide`), and returns `true` to open the UI.
+Default: returns `true` only when all blocks are `Material.GOLD_BLOCK` (`DEFAULT_BASE_BLOCK_CHECKER`).
 
 ```kotlin
-val current: Material = CustomCrafterAPI.getBaseBlock()
+val current: BiFunction<UUID, Set<Block>, Boolean> = CustomCrafterAPI.getBaseBlockChecker()
 
-CustomCrafterAPI.setBaseBlock(Material.DIAMOND_BLOCK)
+// Open the UI only when all base blocks are diamond blocks
+CustomCrafterAPI.setBaseBlockChecker { _, blocks ->
+    blocks.all { b -> b.type == Material.DIAMOND_BLOCK }
+}
 
 // Reset to default
-CustomCrafterAPI.setBaseBlock(CustomCrafterAPI.DEFAULT_BASE_BLOCK)
+CustomCrafterAPI.setBaseBlockChecker(CustomCrafterAPI.DEFAULT_BASE_BLOCK_CHECKER)
 ```
 
 ### BaseBlockSide
@@ -206,36 +200,23 @@ CustomCrafterAPI.setUseMultipleResultCandidateFeature(true)
 CustomCrafterAPI.setUseMultipleResultCandidateFeature(CustomCrafterAPI.DEFAULT_USE_MULTIPLE_RESULT_CANDIDATE_FEATURE)
 ```
 
-### RecipeNameStrictLevel
-
-Controls how strictly duplicate recipe names are checked during registration.
-The level can only be changed in the stricter direction; loosening is not permitted.
-Default: `NameStrictLevel.NOTHING` (`DEFAULT_RECIPE_NAME_STRICT_LEVEL`).
-
-| Level | Behavior |
-|-------|----------|
-| `NOTHING` | No duplicate check |
-| `WEAK` | Rejects a recipe if its name exactly matches an already-registered name |
-| `STRICT` | Rejects a recipe if its name, with whitespace removed, matches an already-registered name |
-
-```kotlin
-CustomCrafterAPI.setRecipeNameStrictLevel(CustomCrafterAPI.NameStrictLevel.WEAK)
-
-val current: CustomCrafterAPI.NameStrictLevel = CustomCrafterAPI.getRecipeNameStrictLevel()
-```
-
 ### CraftUIDesigner
 
 Sets the designer that customizes the appearance of the crafting UI.
-See the [CraftUIDesigner page](/en/extra/craftui-designer/) for details.
+See the [CraftUIDesigner page](../../extra/craftui-designer/) for details.
 Default: `CraftUIDesigner.DEFAULT` (`DEFAULT_CRAFT_UI_DESIGNER`).
+
+The designer is validated when set. If the returned `ValidationResult` is `Invalid`, nothing is changed. No exception is thrown, so check the returned value.
 
 ```kotlin
 val myDesigner = object : CraftUIDesigner {
     override fun title(context: CraftUIDesigner.Context) = Component.text("My Crafter")
     // ... implement other methods
 }
-CustomCrafterAPI.setCraftUIDesigner(myDesigner)
+val result: ValidationResult = CustomCrafterAPI.setCraftUIDesigner(myDesigner)
+if (!result.isValid) {
+    result.reasons.forEach { println(it.message) }
+}
 
 // Reset to default
 CustomCrafterAPI.setCraftUIDesigner(CustomCrafterAPI.DEFAULT_CRAFT_UI_DESIGNER)
@@ -244,15 +225,20 @@ CustomCrafterAPI.setCraftUIDesigner(CustomCrafterAPI.DEFAULT_CRAFT_UI_DESIGNER)
 ### AllCandidateUIDesigner
 
 Sets the designer that customizes the appearance of the AllCandidateUI.
-See the [AllCandidateUIDesigner page](/en/extra/allcandidateui-designer/) for details.
+See the [AllCandidateUIDesigner page](../../extra/allcandidateui-designer/) for details.
 Default: `AllCandidateUIDesigner.DEFAULT` (`DEFAULT_ALL_CANDIDATE_UI_DESIGNER`).
+
+The designer is validated when set. If the returned `ValidationResult` is `Invalid`, nothing is changed. No exception is thrown, so check the returned value.
 
 ```kotlin
 val myDesigner = object : AllCandidateUIDesigner {
     override fun title(context: AllCandidateUIDesigner.Context) = Component.text("All Recipes")
     // ... override other methods as needed
 }
-CustomCrafterAPI.setAllCandidateUIDesigner(myDesigner)
+val result: ValidationResult = CustomCrafterAPI.setAllCandidateUIDesigner(myDesigner)
+if (!result.isValid) {
+    result.reasons.forEach { println(it.message) }
+}
 
 // Reset to default
 CustomCrafterAPI.setAllCandidateUIDesigner(CustomCrafterAPI.DEFAULT_ALL_CANDIDATE_UI_DESIGNER)

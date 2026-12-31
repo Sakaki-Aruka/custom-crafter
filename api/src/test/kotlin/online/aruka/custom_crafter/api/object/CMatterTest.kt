@@ -1,5 +1,7 @@
 package online.aruka.custom_crafter.api.`object`
 
+import online.aruka.custom_crafter.api.assertInvalid
+import online.aruka.custom_crafter.api.assertValid
 import io.github.sakaki_aruka.customcrafter.matter.CMatter
 import io.github.sakaki_aruka.customcrafter.matter.CMatterImpl
 import io.github.sakaki_aruka.customcrafter.matter.CMatterPredicate
@@ -11,8 +13,6 @@ import org.bukkit.inventory.ItemStack
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
-import org.junit.jupiter.api.assertDoesNotThrow
-import org.junit.jupiter.api.assertThrows
 import org.mockbukkit.mockbukkit.MockBukkit
 import org.mockbukkit.mockbukkit.ServerMock
 import org.mockbukkit.mockbukkit.world.WorldMock
@@ -41,7 +41,7 @@ object CMatterTest {
             name = "",
             candidate = emptySet()
         )
-        assertThrows<IllegalStateException> { matter.isValidMatter() }
+        assertInvalid<IllegalStateException>(matter.validate())
     }
 
     @Test
@@ -50,7 +50,7 @@ object CMatterTest {
             name = "",
             candidate = setOf(Material.AIR)
         )
-        assertThrows<IllegalStateException> { air.isValidMatter() }
+        assertInvalid<IllegalStateException>(air.validate())
     }
 
     @Test
@@ -59,7 +59,7 @@ object CMatterTest {
             name = "",
             candidate = setOf(Material.WATER)
         )
-        assertThrows<IllegalStateException> { noItem.isValidMatter() }
+        assertInvalid<IllegalStateException>(noItem.validate())
     }
 
     @Test
@@ -69,7 +69,7 @@ object CMatterTest {
             candidate = setOf(Material.STONE),
             amount = -1
         )
-        assertThrows<IllegalStateException> { minus.isValidMatter() }
+        assertInvalid<IllegalStateException>(minus.validate())
     }
 
     @Test
@@ -79,7 +79,7 @@ object CMatterTest {
             candidate = setOf(Material.STONE),
             amount = 1
         )
-        assertDoesNotThrow { valid.isValidMatter() }
+        assertValid(valid.validate())
     }
 
     private fun context(matter: CMatter): CMatterPredicate.Context {
@@ -121,5 +121,11 @@ object CMatterTest {
 
         assertEquals(1, result?.first)
         assertEquals(failing, result?.second)
+    }
+
+    @Test
+    fun validateCollectsEveryViolationTest() {
+        val matter = CMatterImpl(name = "", candidate = setOf(Material.AIR), amount = 0)
+        assertEquals(2, matter.validate().reasons.size)
     }
 }

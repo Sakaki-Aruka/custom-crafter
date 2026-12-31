@@ -1,5 +1,6 @@
 package online.aruka.custom_crafter.api.ui
 
+import online.aruka.custom_crafter.api.assertValid
 import io.github.sakaki_aruka.customcrafter.CustomCrafterAPI
 import io.github.sakaki_aruka.customcrafter.recipe.CRecipe
 import io.github.sakaki_aruka.customcrafter.recipe.CoordinateComponent
@@ -55,7 +56,7 @@ object AllCandidateUITest {
         val matter = CMatterImpl.single(Material.STONE)
         val items = CoordinateComponent.square(3).associateWith { _ -> matter }
         val recipes: List<CRecipe> = (0..<50).map { t -> CRecipeImpl(name = t.toString(), items = items, type = CRecipe.Type.SHAPED) }
-        CustomCrafterAPI.registerRecipe(recipes = recipes, plugin = MockBukkit.createMockPlugin())
+        CustomCrafterAPI.registerRecipe(recipes = recipes)
     }
 
     @AfterEach
@@ -114,7 +115,7 @@ object AllCandidateUITest {
         CoordinateComponent.square(3).forEach { c ->
             craftUI.inventory.setItem(c.toIndex(), ItemStack(Material.STONE))
         }
-        CustomCrafterAPI.setAllCandidateUIDesigner(AllCandidateUIDesigner.DEFAULT)
+        assertValid(CustomCrafterAPI.setAllCandidateUIDesigner(AllCandidateUIDesigner.DEFAULT))
 
         val view = craftUI.toView()
         val result = Search.search(
@@ -211,7 +212,7 @@ object AllCandidateUITest {
         CoordinateComponent.square(3).forEach { c ->
             craftUI.inventory.setItem(c.toIndex(), ItemStack(Material.STONE))
         }
-        CustomCrafterAPI.setAllCandidateUIDesigner(AllCandidateUIDesigner.DEFAULT)
+        assertValid(CustomCrafterAPI.setAllCandidateUIDesigner(AllCandidateUIDesigner.DEFAULT))
 
         val view = craftUI.toView()
         val result = Search.search(
@@ -265,7 +266,7 @@ object AllCandidateUITest {
         )
 
         assertEquals(50, result.size())
-        CustomCrafterAPI.setAllCandidateUIDesigner(AllCandidateUIDesigner.DEFAULT)
+        assertValid(CustomCrafterAPI.setAllCandidateUIDesigner(AllCandidateUIDesigner.DEFAULT))
 
         val allCandidateUI = AllCandidateUI(
             view = view,
@@ -307,7 +308,7 @@ object AllCandidateUITest {
             craftUI.inventory.setItem(c.toIndex(), ItemStack(Material.STONE))
         }
         val view = craftUI.toView()
-        CustomCrafterAPI.setAllCandidateUIDesigner(AllCandidateUIDesigner.DEFAULT)
+        assertValid(CustomCrafterAPI.setAllCandidateUIDesigner(AllCandidateUIDesigner.DEFAULT))
 
         val result = Search.search(
             crafterId = UUID.randomUUID(),
@@ -350,7 +351,7 @@ object AllCandidateUITest {
         val view = craftUI.toView()
         val result = Search.search(crafterId = UUID.randomUUID(), view = view)
 
-        CustomCrafterAPI.setAllCandidateUIDesigner(AllCandidateUIDesigner.DEFAULT)
+        assertValid(CustomCrafterAPI.setAllCandidateUIDesigner(AllCandidateUIDesigner.DEFAULT))
 
         val allCandidateUI = AllCandidateUI(
             view = view,
@@ -375,7 +376,7 @@ object AllCandidateUITest {
         val view = craftUI.toView()
         val result = Search.search(crafterId = UUID.randomUUID(), view = view)
 
-        CustomCrafterAPI.setAllCandidateUIDesigner(AllCandidateUIDesigner.DEFAULT)
+        assertValid(CustomCrafterAPI.setAllCandidateUIDesigner(AllCandidateUIDesigner.DEFAULT))
 
         val allCandidateUI = AllCandidateUI(
             view = view,
@@ -396,8 +397,8 @@ object AllCandidateUITest {
         val matter = CMatterImpl.single(Material.STONE)
         val items = CoordinateComponent.square(3).associateWith { _ -> matter }
         val extraRecipes = (0..<41).map { t -> CRecipeImpl("ex-$t", items, CRecipe.Type.SHAPED) }
-        CustomCrafterAPI.registerRecipe(recipes = extraRecipes, MockBukkit.createMockPlugin())
-        CustomCrafterAPI.setAllCandidateUIDesigner(AllCandidateUIDesigner.DEFAULT)
+        CustomCrafterAPI.registerRecipe(recipes = extraRecipes)
+        assertValid(CustomCrafterAPI.setAllCandidateUIDesigner(AllCandidateUIDesigner.DEFAULT))
 
         val craftUI = CraftUI()
         CoordinateComponent.square(3).forEach { c ->
@@ -455,7 +456,7 @@ object AllCandidateUITest {
         }
         val view = craftUI.toView()
         val result = Search.search(crafterId = UUID.randomUUID(), view = view)
-        CustomCrafterAPI.setAllCandidateUIDesigner(AllCandidateUIDesigner.DEFAULT)
+        assertValid(CustomCrafterAPI.setAllCandidateUIDesigner(AllCandidateUIDesigner.DEFAULT))
 
         val allCandidateUI = AllCandidateUI(
             view = view,
@@ -490,7 +491,7 @@ object AllCandidateUITest {
         }
         val view = craftUI.toView()
         val result = Search.search(crafterId = UUID.randomUUID(), view = view)
-        CustomCrafterAPI.setAllCandidateUIDesigner(AllCandidateUIDesigner.DEFAULT)
+        assertValid(CustomCrafterAPI.setAllCandidateUIDesigner(AllCandidateUIDesigner.DEFAULT))
 
         val allCandidateUI = AllCandidateUI(
             view = view,
@@ -604,7 +605,7 @@ object AllCandidateUITest {
         val matter = CMatterImpl.single(Material.STONE)
         val items = CoordinateComponent.square(3).associateWith { _ -> matter }
         val recipes = (0..<45).map { t -> CRecipeImpl(t.toString(), items, CRecipe.Type.SHAPED) }
-        CustomCrafterAPI.registerRecipe(recipes, MockBukkit.createMockPlugin())
+        CustomCrafterAPI.registerRecipe(recipes)
 
         val craftUI = CraftUI()
         CoordinateComponent.square(3).forEach { c ->
@@ -613,7 +614,7 @@ object AllCandidateUITest {
         val view = craftUI.toView()
         val result = Search.search(crafterId = UUID.randomUUID(), view = view)
         assertEquals(45, result.size())
-        CustomCrafterAPI.setAllCandidateUIDesigner(AllCandidateUIDesigner.DEFAULT)
+        assertValid(CustomCrafterAPI.setAllCandidateUIDesigner(AllCandidateUIDesigner.DEFAULT))
 
         val allCandidateUI = AllCandidateUI(
             view = view,
@@ -638,7 +639,7 @@ object AllCandidateUITest {
         val matter = CMatterImpl.single(Material.STONE)
         val items = CoordinateComponent.square(3).associateWith { _ -> matter }
         val recipe = CRecipeImpl("", items, CRecipe.Type.SHAPED)
-        CustomCrafterAPI.registerRecipe(listOf(recipe), MockBukkit.createMockPlugin())
+        CustomCrafterAPI.registerRecipe(listOf(recipe))
 
         val craftUI = CraftUI()
         CoordinateComponent.square(3).forEach { c ->
@@ -647,7 +648,7 @@ object AllCandidateUITest {
         val view = craftUI.toView()
         val result = Search.search(crafterId = UUID.randomUUID(), view = view)
         assertEquals(1, result.size())
-        CustomCrafterAPI.setAllCandidateUIDesigner(AllCandidateUIDesigner.DEFAULT)
+        assertValid(CustomCrafterAPI.setAllCandidateUIDesigner(AllCandidateUIDesigner.DEFAULT))
 
         val allCandidateUI = AllCandidateUI(
             view = view,

@@ -1,5 +1,6 @@
 package online.aruka.custom_crafter.api.ui
 
+import online.aruka.custom_crafter.api.assertValid
 import io.github.sakaki_aruka.customcrafter.CustomCrafterAPI
 import io.github.sakaki_aruka.customcrafter.recipe.CRecipe
 import io.github.sakaki_aruka.customcrafter.recipe.CoordinateComponent
@@ -22,7 +23,6 @@ import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.Assertions.assertTrue
-import org.junit.jupiter.api.assertDoesNotThrow
 import org.mockbukkit.mockbukkit.MockBukkit
 import org.mockbukkit.mockbukkit.ServerMock
 import org.mockbukkit.mockbukkit.entity.PlayerMock
@@ -54,7 +54,7 @@ internal object CraftUITest {
         val matter = CMatterImpl.single(Material.STONE)
         val items = CoordinateComponent.square(3).associateWith { _ -> matter }
         val recipes = (0..<50).map { t -> CRecipeImpl(t.toString(), items, CRecipe.Type.SHAPED) }
-        CustomCrafterAPI.registerRecipe(recipes, plugin = MockBukkit.createMockPlugin())
+        CustomCrafterAPI.registerRecipe(recipes)
     }
 
     @AfterEach
@@ -518,7 +518,7 @@ internal object CraftUITest {
 
     @Test
     fun designerIsValidTest() {
-        assertDoesNotThrow { CraftUI().bakedDesigner.isValid() }
+        assertValid(CraftUI().bakedDesigner.validate())
     }
 
     @Test

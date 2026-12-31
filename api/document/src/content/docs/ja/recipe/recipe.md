@@ -4,7 +4,7 @@ title: レシピについて
 
 ## CustomCrafterAPI におけるレシピ
 
-[入門ページ](/ja/getting-started/)に書いたとおり、 CustomCrafterAPI でのレシピは Minecraft 標準のレシピとは区別され、完全に異なるコンポーネントによって構成されます。  
+[入門ページ](../../getting-started/)に書いたとおり、 CustomCrafterAPI でのレシピは Minecraft 標準のレシピとは区別され、完全に異なるコンポーネントによって構成されます。  
 
 `CRecipe` のフィールドは以下のように定義されています。  
 ```kotlin
@@ -24,8 +24,8 @@ name はレシピの名前を示し、一致レシピ全表示機能や登録済
 登録するレシピ全体で重複なく、ユーザーが認識しやすい名前をつけることが推奨されます。  
 
 :::note
-バージョン 5.2.0 からはレシピの名前がレシピ登録時の制限として利用可能になりました。  
-重複する名前を持つレシピを登録できなくなる可能性があるため、一意の名前をつけることが強く推奨されるようになりました。
+レシピの名前による登録の制限はバージョン 5.5.0 で廃止されたため、同じ名前のレシピを複数登録できます。  
+名前の重複を避けたい場合は登録前に `CustomCrafterAPI.getRegisteredRecipeNames()` で確認してください。
 :::
 
 ## items
@@ -56,7 +56,7 @@ items はアイテムの配置を表し、レシピでの座標を示す `Coordi
 ```
 にアイテムが配置されても同一の形であるとして検査を通過します。
 
-`CoordinateComponent` には座標の集合を効率よく生成するためのファクトリメソッドが用意されています。詳細は [CoordinateComponent のページ](/ja/extra/coordinate-component/) を参照してください。
+`CoordinateComponent` には座標の集合を効率よく生成するためのファクトリメソッドが用意されています。詳細は [CoordinateComponent のページ](../../extra/coordinate-component/) を参照してください。
 
 ---
 
@@ -175,18 +175,17 @@ val shapeless2 = CRecipeImpl(
 
 ### レシピのバリデーション
 
-`CRecipe.isValidRecipe()` を呼び出すことで、レシピが登録可能な状態かを事前に確認できます。
-`CustomCrafterAPI.registerRecipe()` は内部でこのメソッドを呼び出しており、失敗した場合は `IllegalStateException` がスローされます。
+`CRecipe.validate()` を呼び出すことで、レシピが登録可能な状態かを事前に確認できます。
+`CustomCrafterAPI.registerRecipe()` は内部でこのメソッドを呼び出しており、失敗した場合は登録せずに `ValidationResult.Invalid` を返します。
 
 ```kotlin
 val recipe = CRecipeImpl(/* ... */)
-try {
-    recipe.isValidRecipe()
-} catch (e: IllegalStateException) {
-    println("レシピが無効です: ${e.message}")
+val validation: ValidationResult = recipe.validate()
+if (!validation.isValid) {
+    validation.reasons.forEach { println("レシピが無効です: ${it.message}") }
     return
 }
-CustomCrafterAPI.registerRecipe(recipe)
+CustomCrafterAPI.registerRecipe(listOf(recipe))
 ```
 
 ## predicates (Null 許容)
@@ -195,7 +194,7 @@ predicates には、レシピと入力されたアイテムなどを利用して
 これらを利用しない場合には `Null` を指定します。
 
 :::note
-詳細は [CRecipePredicate のページ](/ja/recipe/predicate/) を参照してください。
+詳細は [CRecipePredicate のページ](../predicate/) を参照してください。
 :::
 
 ## results (Null 許容)
@@ -204,5 +203,5 @@ results にはレシピが入力されるアイテムに合致した際にクラ
 predicates と同じく、これらを利用しない場合には `Null` を指定します。
 
 :::note
-詳細は [成果物のページ](/ja/recipe/result/) を参照してください。
+詳細は [成果物のページ](../result/) を参照してください。
 :::

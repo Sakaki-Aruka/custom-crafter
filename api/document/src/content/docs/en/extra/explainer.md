@@ -186,7 +186,7 @@ val combined = CMatterPredicates.named("isIron") { /* ... */ }
 A composed predicate is treated as a single unit, so the log cannot tell you which of the inner predicates rejected the input.
 If you need that level of detail, list them as separate predicates instead of composing them.
 
-For details on `named` and the combinators, see [About CRecipePredicate](/en/recipe/predicate/).
+For details on `named` and the combinators, see [About CRecipePredicate](../../recipe/predicate/).
 
 ---
 
@@ -218,6 +218,18 @@ Always use `?.` so that nothing is recorded when no explainer is in use.
 Keep each line to a single line and include the values the decision was based on.
 The point is to record not just *that* the input was rejected, but *what it was compared against*.
 :::
+
+### Creating a Log and writing it
+
+`write(log)` records an already created `Log` (available from 5.5.0 onwards).
+Create one with `Log.warn`, `Log.info` or `Log.debug`.
+
+```kotlin
+val log: Explainer.Log = Explainer.Log.debug("full stack check: amount=${ctx.input.amount}")
+ctx.explainer?.write(log)
+```
+
+As with `writeLog`, the `verbosity` threshold applies, so lines more detailed than the threshold are not recorded.
 
 ---
 
@@ -259,6 +271,19 @@ val some: List<String> = explainer.getStringList(
 The filtering done by `getStringList` behaves differently from the constructor's `verbosity`.
 `verbosity` is a threshold that records everything at or below the given detail level, whereas `getStringList` returns **only the levels that match exactly**.
 This is what lets `getStringList(Loglevel.WARN)` pull out warnings alone.
+:::
+
+### clear
+
+Removes every recorded line (available from 5.5.0 onwards).
+`verbosity` and `name` are kept, so you can examine another search with the same instance.
+
+```kotlin
+explainer.clear()
+```
+
+:::note
+If you call this while an `asyncSearch` is running, lines written at the same time may remain. Call it after the search has completed.
 :::
 
 ---

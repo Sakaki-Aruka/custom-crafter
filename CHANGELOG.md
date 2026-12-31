@@ -1,5 +1,31 @@
 # Changelog
 
+# 5.5.0
+
+## ⚠️ Breaking Changes
+
+* The recipe name restriction in `CustomCrafterAPI.registerRecipe` has been removed; recipes sharing the same name can now always be registered. If you need to avoid duplicate names, use `CustomCrafterAPI.getRegisteredRecipeNames()` to check them before registering.
+* `CustomCrafterAPI.getBaseBlock()`, `setBaseBlock()`, `DEFAULT_BASE_BLOCK`, and `CustomCrafterAPIPropertiesChangeEvent.PropertyKey.BASE_BLOCK` have been removed. Use `getBaseBlockChecker()`, `setBaseBlockChecker()`, `DEFAULT_BASE_BLOCK_CHECKER`, and `PropertyKey.BASE_BLOCK_CHECKER` instead. 
+* The `/cc get base-block` command has been removed. 
+* `CustomCrafterAPI.getRegisteredRecipeFromPlugin()` has been removed. Registered recipes no longer remember which plugin registered them.
+* `CustomCrafterAPI.registerRecipe()` no longer takes a `plugin`: `registerRecipe(recipes, calledAsync = false)`.
+* `RegisterCustomRecipeEvent.registererMeta()` and the `registeredBy` constructor parameter have been removed.
+* `CustomCrafterAPI.unregisterRecipe()` no longer takes a `plugin`, and `name` is now required: `unregisterRecipe(name, calledAsync = false)`. It removes every recipe with that name, **including those registered by other plugins**. Use `unregisterAllRecipes()` to remove all recipes.
+* `CMatter.isValidMatter()` and `CRecipe.isValidRecipe()` have been renamed to `validate()` and now return `ValidationResult` instead of throwing. Custom implementations must override `validate()`, and callers must check the returned value.
+* `GroupRecipe.Context.isValidGroups()` and `ShapelessGroupRecipe.isValidGroups()` have been renamed to `validateGroups()` and now return `ValidationResult` instead of throwing.
+* `CraftUIDesigner.Baked.isValid()` and `AllCandidateUIDesigner.Baked.isValid()` have been renamed to `validate()` and now return `ValidationResult` instead of throwing.
+* `CustomCrafterAPI.registerRecipe()` now returns `ValidationResult` instead of throwing `IllegalStateException`. Nothing is registered when the result is invalid. An empty list is now reported as invalid. **Callers must check the returned value**: existing code that ignores it still compiles, but a failed registration now goes unnoticed. Call `registerRecipe(...).throwIfInvalid()` to throw `IllegalStateException` on failure (including for an empty list).
+* `CustomCrafterAPI.setCraftUIDesigner()` and `setAllCandidateUIDesigner()` now return `ValidationResult` instead of throwing `IllegalArgumentException` / `IllegalStateException`. The designer is not changed when the result is invalid.
+* Opening the crafting UI with a `CraftUIDesigner` that bakes to an invalid layout for that player now throws `IllegalArgumentException` instead of `IllegalStateException`.
+* `CRecipeImpl.shapeless()` now returns `null` instead of throwing when the built recipe is invalid, and accepts an optional `Explainer` that receives the reasons.
+
+## ✨ New Features and Enhancements
+
+* **[New Feature]** Added `ValidationResult`, returned by the `validate()` family. Java can create one with `ValidationResult.valid()` / `invalid(...)` / `of(...)`, and read one with `messages()`, `ifInvalid(...)` and `throwIfInvalid()`.
+* **[New Feature]** Added `Explainer.write(Log)`, which records an already created `Log`, and the factories `Explainer.Log.warn(...)` / `info(...)` / `debug(...)`.
+* **[New Feature]** Added `Explainer.clear()`, which removes every recorded line so that an instance can be reused.
+* **[New Feature]** Added `BaseBlockChecker` (`getBaseBlockChecker()`, `setBaseBlockChecker()`, `DEFAULT_BASE_BLOCK_CHECKER`, `PropertyKey.BASE_BLOCK_CHECKER`): a `BiFunction<UUID, Set<Block>, Boolean>` that receives the clicking player's UUID and the blocks beneath the crafting table and decides whether the Custom Craft UI opens.
+
 # 5.4.0
 
 ## ⚠️ Breaking Changes

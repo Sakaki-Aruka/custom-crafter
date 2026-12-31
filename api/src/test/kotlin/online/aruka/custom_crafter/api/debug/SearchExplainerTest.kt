@@ -72,7 +72,7 @@ internal object SearchExplainerTest {
         val recipe = CRecipeImpl.shapeless(
             "two_stones",
             listOf(CMatterImpl.single(Material.STONE), CMatterImpl.single(Material.STONE))
-        )
+        )!!
         val view = viewOf(0 to ItemStack(Material.STONE))
         val explainer = Explainer(Explainer.Loglevel.DEBUG, "t")
 
@@ -88,7 +88,7 @@ internal object SearchExplainerTest {
         val recipe = CRecipeImpl.shapeless(
             "stone_and_iron",
             listOf(CMatterImpl.single(Material.STONE), CMatterImpl.single(Material.IRON_INGOT))
-        )
+        )!!
         val view = viewOf(0 to ItemStack(Material.STONE), 1 to ItemStack(Material.DIRT))
         val explainer = Explainer(Explainer.Loglevel.DEBUG, "t")
 
@@ -112,7 +112,7 @@ internal object SearchExplainerTest {
                     predicates = listOf(CMatterPredicate { false })
                 )
             )
-        )
+        )!!
         val view = viewOf(0 to ItemStack(Material.STONE))
         val explainer = Explainer(Explainer.Loglevel.DEBUG, "t")
 
@@ -215,7 +215,7 @@ internal object SearchExplainerTest {
 
     @Test
     fun matchedRecipeReportsItsRelation() {
-        val recipe = CRecipeImpl.shapeless("ok", listOf(CMatterImpl.single(Material.STONE)))
+        val recipe = CRecipeImpl.shapeless("ok", listOf(CMatterImpl.single(Material.STONE)))!!
         val view = viewOf(0 to ItemStack(Material.STONE))
         val explainer = Explainer(Explainer.Loglevel.INFO, "t")
 

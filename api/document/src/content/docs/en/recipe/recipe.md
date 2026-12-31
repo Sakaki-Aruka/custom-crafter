@@ -4,7 +4,7 @@ title: About recipe
 
 ## Recipes in CustomCrafterAPI
 
-As written on the [Getting Started page](/en/getting-started/), recipes in CustomCrafterAPI are entirely separate from Minecraft's standard recipe system and are composed of completely different components.
+As written on the [Getting Started page](../../getting-started/), recipes in CustomCrafterAPI are entirely separate from Minecraft's standard recipe system and are composed of completely different components.
 
 The fields of `CRecipe` are defined as follows:
 ```kotlin
@@ -24,8 +24,8 @@ interface CRecipe {
 It is recommended to use a name that is unique across all registered recipes and easy for users to recognise.
 
 :::note
-From version 5.2.0, the recipe name can be used as a restriction during recipe registration.
-Since it may become impossible to register recipes with duplicate names, using a unique name is now strongly recommended.
+The recipe name restriction on registration was removed in version 5.5.0, so multiple recipes may share the same name.
+To avoid duplicate names, check `CustomCrafterAPI.getRegisteredRecipeNames()` before registering.
 :::
 
 ## items
@@ -55,7 +55,7 @@ is sufficient. With this specification, placing items at:
 ```
 will also pass the check, since it is the same shape.
 
-`CoordinateComponent` provides factory methods for efficiently generating sets of coordinates. For details, see the [CoordinateComponent page](/en/extra/coordinate-component/).
+`CoordinateComponent` provides factory methods for efficiently generating sets of coordinates. For details, see the [CoordinateComponent page](../../extra/coordinate-component/).
 
 ---
 
@@ -174,18 +174,17 @@ val shapeless2 = CRecipeImpl(
 
 ### Recipe validation
 
-You can call `CRecipe.isValidRecipe()` to check in advance whether the recipe is in a registrable state.
-`CustomCrafterAPI.registerRecipe()` calls this method internally, and throws an `IllegalStateException` if it fails.
+You can call `CRecipe.validate()` to check in advance whether the recipe is in a registrable state.
+`CustomCrafterAPI.registerRecipe()` calls this method internally, and returns `ValidationResult.Invalid` without registering if it fails.
 
 ```kotlin
 val recipe = CRecipeImpl(/* ... */)
-try {
-    recipe.isValidRecipe()
-} catch (e: IllegalStateException) {
-    println("Recipe is invalid: ${e.message}")
+val validation: ValidationResult = recipe.validate()
+if (!validation.isValid) {
+    validation.reasons.forEach { println("Recipe is invalid: ${it.message}") }
     return
 }
-CustomCrafterAPI.registerRecipe(recipe)
+CustomCrafterAPI.registerRecipe(listOf(recipe))
 ```
 
 ## predicates (Nullable)
@@ -194,7 +193,7 @@ If even one predicate returns `false`, the recipe containing it is excluded from
 Set this to `null` if you do not need this feature.
 
 :::note
-For details, see the [CRecipePredicate page](/en/recipe/predicate/).
+For details, see the [CRecipePredicate page](../predicate/).
 :::
 
 ## results (Nullable)
@@ -203,5 +202,5 @@ In addition to generating result items, you can also use this as a function exec
 Like `predicates`, set this to `null` if you do not need it.
 
 :::note
-For details, see the [Result items page](/en/recipe/result/).
+For details, see the [Result items page](../result/).
 :::

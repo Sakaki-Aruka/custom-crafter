@@ -75,18 +75,12 @@ val filtered: List<CRecipe> = CustomCrafterAPI.getRegisteredRecipeFromName { it.
 val exact: List<CRecipe> = CustomCrafterAPI.getRegisteredRecipeFromName("stone-to-coal")
 ```
 
-`getRegisteredRecipeFromPlugin(plugin)` は指定したプラグインインスタンスが登録したすべてのレシピを返します。
-
-```kotlin
-val mine: List<CRecipe> = CustomCrafterAPI.getRegisteredRecipeFromPlugin(this)
-```
-
 ### レシピの登録
 
-`registerRecipe(recipes: List<CRecipe>, plugin: JavaPlugin)` でレシピを登録します。
+`registerRecipe(recipes: List<CRecipe>)` でレシピを登録します。
 
-- 登録時に `CRecipe.isValidRecipe()` によるバリデーションが実行されます。失敗した場合は `IllegalStateException` がスローされます。
-- 現在の `RecipeNameStrictLevel` が重複した名前を検出した場合は `IllegalArgumentException` がスローされます。
+- 登録時に `CRecipe.validate()` によるバリデーションが実行されます。戻り値は `ValidationResult` です。1 件でも不正なレシピがある場合 (または `recipes` が空の場合) は何も登録されず、理由が `reasons` に格納されます。例外はスローされないため、戻り値を確認してください。
+- レシピ名に制限はなく、同じ名前のレシピを複数登録できます。
 - 登録に成功すると `RegisterCustomRecipeEvent` が発火します。
 
 ```kotlin
@@ -98,33 +92,30 @@ val recipe = CRecipeImpl(
     type = CRecipe.Type.SHAPED
 )
 
-CustomCrafterAPI.registerRecipe(listOf(recipe))
+val result: ValidationResult = CustomCrafterAPI.registerRecipe(listOf(recipe))
+if (!result.isValid) {
+    result.reasons.forEach { println(it.message) }
+}
 ```
 
 ### レシピの解除
 
-`unregisterRecipe(name: String?, plugin: JavaPlugin?)` で条件に一致するレシピを解除します。
+`unregisterRecipe(name: String)` で名前が完全一致するレシピをすべて解除します。
 `unregisterAllRecipes()` ですべてのレシピをまとめて解除することもできます。
 どちらも `UnregisterCustomRecipeEvent` を発火します。
 
-| 引数       | デフォルト                         | `null` 時の動作                                    |
-|----------|-------------------------------|------------------------------------------------|
-| `name`   | —                             | 名前を絞り込み条件に使用しない                                |
-| `plugin` | `CustomCrafter.getInstance()` | プラグインを絞り込み条件に使用しない。両方が `null` の場合はすべてのレシピを解除する |
-
 ```kotlin
-// 名前で解除 (デフォルトプラグインで登録されたものが対象)
-CustomCrafterAPI.unregisterRecipe(name = "stone-to-coal")
-
-// 特定プラグインが登録したすべてのレシピを解除
-CustomCrafterAPI.unregisterRecipe(plugin = myPlugin)
-
-// プラグインを問わずすべてのレシピを解除
-CustomCrafterAPI.unregisterRecipe(name = null, plugin = null)
+// 名前で解除
+CustomCrafterAPI.unregisterRecipe("stone-to-coal")
 
 // すべてのレシピを解除
 CustomCrafterAPI.unregisterAllRecipes()
 ```
+
+:::caution
+どちらの関数もレシピを登録したプラグインを区別しないため、他のプラグインが登録したレシピも解除されます。
+自分のレシピだけを解除したい場合は、他のプラグインと重複しない名前をつけてください。
+:::
 
 ---
 
@@ -134,25 +125,28 @@ CustomCrafterAPI.unregisterAllRecipes()
 デフォルト値に戻すには、定数を `set` メソッドに渡してください。
 
 ```kotlin
-CustomCrafterAPI.setBaseBlock(CustomCrafterAPI.DEFAULT_BASE_BLOCK)
+CustomCrafterAPI.setBaseBlockChecker(CustomCrafterAPI.DEFAULT_BASE_BLOCK_CHECKER)
 ```
 
 設定変更時には `CustomCrafterAPIPropertiesChangeEvent` が発火します。
 `setXxx(value, calledAsync = false)` の第 2 引数は非同期スレッドから呼び出す際に `true` を指定します。
 
-### BaseBlock
+### BaseBlockChecker
 
-作業台の真下に置かれることで専用 UI を開くトリガーとなるブロックの種類です。
-デフォルト: `Material.GOLD_BLOCK` (`DEFAULT_BASE_BLOCK`)。
-ブロック以外の `Material` を指定した場合は `IllegalArgumentException` がスローされます。
+プレイヤーが作業台を右クリックした際に専用 UI を開くかどうかを判定する `BiFunction<UUID, Set<Block>, Boolean>` です。
+クリックしたプレイヤーの UUID と作業台の真下に置かれたブロック (`BaseBlockSide × BaseBlockSide`) を受け取り、`true` を返すと UI が開きます。
+デフォルト: すべてのブロックが `Material.GOLD_BLOCK` の場合のみ `true` を返します (`DEFAULT_BASE_BLOCK_CHECKER`)。
 
 ```kotlin
-val current: Material = CustomCrafterAPI.getBaseBlock()
+val current: BiFunction<UUID, Set<Block>, Boolean> = CustomCrafterAPI.getBaseBlockChecker()
 
-CustomCrafterAPI.setBaseBlock(Material.DIAMOND_BLOCK)
+// 真下のブロックがすべてダイヤモンドブロックの場合のみ UI を開く
+CustomCrafterAPI.setBaseBlockChecker { _, blocks ->
+    blocks.all { b -> b.type == Material.DIAMOND_BLOCK }
+}
 
 // デフォルトに戻す
-CustomCrafterAPI.setBaseBlock(CustomCrafterAPI.DEFAULT_BASE_BLOCK)
+CustomCrafterAPI.setBaseBlockChecker(CustomCrafterAPI.DEFAULT_BASE_BLOCK_CHECKER)
 ```
 
 ### BaseBlockSide
@@ -206,36 +200,23 @@ CustomCrafterAPI.setUseMultipleResultCandidateFeature(true)
 CustomCrafterAPI.setUseMultipleResultCandidateFeature(CustomCrafterAPI.DEFAULT_USE_MULTIPLE_RESULT_CANDIDATE_FEATURE)
 ```
 
-### RecipeNameStrictLevel
-
-レシピ登録時の名前重複チェックの厳格さを制御します。
-レベルは厳しい方向へのみ変更できます。緩和は不可です。
-デフォルト: `NameStrictLevel.NOTHING` (`DEFAULT_RECIPE_NAME_STRICT_LEVEL`)。
-
-| レベル | 動作 |
-|--------|------|
-| `NOTHING` | 重複チェックなし |
-| `WEAK` | 名前が既存のレシピ名と完全一致する場合に拒否する |
-| `STRICT` | 名前からスペースを除去した結果が既存のレシピ名と一致する場合に拒否する |
-
-```kotlin
-CustomCrafterAPI.setRecipeNameStrictLevel(CustomCrafterAPI.NameStrictLevel.WEAK)
-
-val current: CustomCrafterAPI.NameStrictLevel = CustomCrafterAPI.getRecipeNameStrictLevel()
-```
-
 ### CraftUIDesigner
 
 クラフト UI の外観をカスタマイズするデザイナーを設定します。
-詳細は [CraftUIDesigner のページ](/ja/extra/craftui-designer/) を参照してください。
+詳細は [CraftUIDesigner のページ](../../extra/craftui-designer/) を参照してください。
 デフォルト: `CraftUIDesigner.DEFAULT` (`DEFAULT_CRAFT_UI_DESIGNER`)。
+
+設定時に検証され、戻り値の `ValidationResult` が `Invalid` の場合は変更されません。例外はスローされないため、戻り値を確認してください。
 
 ```kotlin
 val myDesigner = object : CraftUIDesigner {
     override fun title(context: CraftUIDesigner.Context) = Component.text("My Crafter")
     // ... その他のメソッドを実装
 }
-CustomCrafterAPI.setCraftUIDesigner(myDesigner)
+val result: ValidationResult = CustomCrafterAPI.setCraftUIDesigner(myDesigner)
+if (!result.isValid) {
+    result.reasons.forEach { println(it.message) }
+}
 
 // デフォルトに戻す
 CustomCrafterAPI.setCraftUIDesigner(CustomCrafterAPI.DEFAULT_CRAFT_UI_DESIGNER)
@@ -244,15 +225,20 @@ CustomCrafterAPI.setCraftUIDesigner(CustomCrafterAPI.DEFAULT_CRAFT_UI_DESIGNER)
 ### AllCandidateUIDesigner
 
 AllCandidateUI の外観をカスタマイズするデザイナーを設定します。
-詳細は [AllCandidateUIDesigner のページ](/ja/extra/allcandidateui-designer/) を参照してください。
+詳細は [AllCandidateUIDesigner のページ](../../extra/allcandidateui-designer/) を参照してください。
 デフォルト: `AllCandidateUIDesigner.DEFAULT` (`DEFAULT_ALL_CANDIDATE_UI_DESIGNER`)。
+
+設定時に検証され、戻り値の `ValidationResult` が `Invalid` の場合は変更されません。例外はスローされないため、戻り値を確認してください。
 
 ```kotlin
 val myDesigner = object : AllCandidateUIDesigner {
     override fun title(context: AllCandidateUIDesigner.Context) = Component.text("全候補")
     // ... 必要なメソッドをオーバーライド
 }
-CustomCrafterAPI.setAllCandidateUIDesigner(myDesigner)
+val result: ValidationResult = CustomCrafterAPI.setAllCandidateUIDesigner(myDesigner)
+if (!result.isValid) {
+    result.reasons.forEach { println(it.message) }
+}
 
 // デフォルトに戻す
 CustomCrafterAPI.setAllCandidateUIDesigner(CustomCrafterAPI.DEFAULT_ALL_CANDIDATE_UI_DESIGNER)

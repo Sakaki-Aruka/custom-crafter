@@ -186,7 +186,7 @@ val combined = CMatterPredicates.named("isIron") { /* ... */ }
 合成した predicate は全体で1つとして扱われるため、内側のどちらが弾いたかまでは分かりません。
 そこまで特定したい場合は、合成せずに個別の predicate としてリストに並べてください。
 
-`named` やコンビネータの詳細は [CRecipePredicate について](/ja/recipe/predicate/) を参照してください。
+`named` やコンビネータの詳細は [CRecipePredicate について](../../recipe/predicate/) を参照してください。
 
 ---
 
@@ -218,6 +218,17 @@ val fullStack = CMatterPredicate { ctx ->
 ログは1行にまとめ、判定に使った値を含めるようにすると読みやすくなります。
 「弾いた」という事実だけでなく「何と比較して弾いたか」を残すのが要点です。
 :::
+
+### Log を作成して書き込む
+
+`write(log)` は `Log.warn` / `Log.info` / `Log.debug` で作成した `Log` をそのまま記録する関数です (5.5.0 以降)。
+
+```kotlin
+val log: Explainer.Log = Explainer.Log.debug("full stack check: amount=${ctx.input.amount}")
+ctx.explainer?.write(log)
+```
+
+`writeLog` と同じく `verbosity` がしきい値として働くため、それより詳細なレベルのログは記録されません。
 
 ---
 
@@ -259,6 +270,19 @@ val some: List<String> = explainer.getStringList(
 `getStringList` の絞り込みは、コンストラクタの `verbosity` と挙動が異なります。
 `verbosity` は「指定レベル以下の詳細度をすべて記録する」しきい値ですが、`getStringList` は**指定したレベルと完全に一致するもののみ**を返します。
 そのため `getStringList(Loglevel.WARN)` は警告だけを取り出せます。
+:::
+
+### clear
+
+それまでに記録されたログをすべて削除します (5.5.0 以降)。
+`verbosity` と `name` は維持されるので同じインスタンスを別の検索のデバッグに使い回すことができます。
+
+```kotlin
+explainer.clear()
+```
+
+:::note
+`asyncSearch` の実行中に呼び出すと同時に書き込まれたログが残る可能性があるため、検索が完了してから呼び出してください。
 :::
 
 ---

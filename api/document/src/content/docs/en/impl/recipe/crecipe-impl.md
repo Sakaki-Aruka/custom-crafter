@@ -36,7 +36,8 @@ open class CRecipeImpl @JvmOverloads constructor(
 
 A factory method for concisely creating shapeless recipes.
 Pass a list of `CMatter` instances to `items` and coordinates will be assigned automatically.
-Internally calls `isValidRecipe()` for validation and throws an exception if it fails.
+Internally calls `validate()` for validation and returns `null` if it fails. Pass an `explainer` to find out why.
+An `IllegalArgumentException` is thrown if the size of `items` is out of range.
 
 ```kotlin
 @JvmStatic
@@ -45,7 +46,8 @@ fun shapeless(
     items: List<CMatter>,
     predicates: List<CRecipePredicate>? = null,
     results: List<ResultSupplier>? = null,
-): CRecipeImpl
+    explainer: Explainer? = null,
+): CRecipeImpl?
 ```
 
 The size of `items` must be between 1 and 36 (inclusive).
@@ -175,16 +177,15 @@ open class CategorizedRecipe(
 
 ## Validation
 
-You can check whether a recipe is in a registrable state using `CRecipeImpl.isValidRecipe()`.
-`CustomCrafterAPI.registerRecipe()` calls this method internally, and throws an `IllegalStateException` if validation fails.
+You can check whether a recipe is in a registrable state using `CRecipeImpl.validate()`.
+`CustomCrafterAPI.registerRecipe()` calls this method internally, and returns `ValidationResult.Invalid` without registering if validation fails.
 
 ```kotlin
 val recipe = CRecipeImpl(/* ... */)
-try {
-    recipe.isValidRecipe()
-} catch (e: IllegalStateException) {
-    println("Recipe is invalid: ${e.message}")
+val validation: ValidationResult = recipe.validate()
+if (!validation.isValid) {
+    validation.reasons.forEach { println("Recipe is invalid: ${it.message}") }
     return
 }
-CustomCrafterAPI.registerRecipe(recipe)
+CustomCrafterAPI.registerRecipe(listOf(recipe))
 ```
