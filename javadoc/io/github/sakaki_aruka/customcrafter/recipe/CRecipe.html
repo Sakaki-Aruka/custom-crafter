@@ -253,9 +253,9 @@ public interface <span class="typeNameLabel"><a href=CRecipe.html>CRecipe</a></s
                                         </tr>
                                         
                                         <tr id="i0" class="altColor">
-                                            <td class="colFirst"><code><a href=https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-unit/index.html>Unit</a></code>
+                                            <td class="colFirst"><code><a href=../util/ValidationResult.html>ValidationResult</a></code>
                                             </td>
-                                            <th class="colSecond" scope="row"><code><a href=CVanillaRecipe.html#isValidRecipe()>isValidRecipe</a>() </code>
+                                            <th class="colSecond" scope="row"><code><a href=CVanillaRecipe.html#validate()>validate</a>() </code>
                                             </th>
                                             <td class="colLast">Validates this <a href=CRecipe.html>CRecipe</a>.</td>
                                         </tr>
@@ -416,29 +416,35 @@ public interface <span class="typeNameLabel"><a href=CRecipe.html>CRecipe</a></s
                             </a>
                                 <h3>Method Detail</h3>
                                 
-                                <a id="isValidRecipe()">
+                                <a id="validate()">
                                     <!--   -->
                                 </a>
                                 <ul class=
                                               "blockList"
                                           >
                                     <li class="blockList">
-                                        <h4>isValidRecipe</h4>
-                                        <pre class="methodSignature"> <a href=https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-unit/index.html>Unit</a> <a href=CVanillaRecipe.html#isValidRecipe()>isValidRecipe</a>()</pre>
-                                        <div class="block"><p>Validates this <a href=CRecipe.html>CRecipe</a>.</p><p>CRecipe's default implementation checks below conditions.</p><ul><li><p>CRecipe.items size is in range 1 to 36</p></li><li><p>All contained <a href=../matter/CMatter.html>CMatter</a> pass <a href=../matter/potion/CPotionMatterImpl.html#isValidMatter()>CMatter.isValidMatter</a></p></li></ul><pre><code>// (Usage)
+                                        <h4>validate</h4>
+                                        <pre class="methodSignature"> <a href=../util/ValidationResult.html>ValidationResult</a> <a href=CVanillaRecipe.html#validate()>validate</a>()</pre>
+                                        <div class="block"><p>Validates this <a href=CRecipe.html>CRecipe</a>.</p><p>CRecipe's default implementation checks below conditions.</p><ul><li><p>CRecipe.items size is in range 1 to 36</p></li><li><p>All contained <a href=../matter/CMatter.html>CMatter</a> pass <a href=../matter/potion/CPotionMatterImpl.html#validate()>CMatter.validate</a></p></li></ul><pre><code>// (Usage)
 val recipe: CRecipe = ~~~
-recipe.isValidRecipe()</code></pre></div>
+val result: ValidationResult = recipe.validate()
+if (!result.isValid) {
+    result.reasons.forEach { println(it.message) }
+}</code></pre></div>
 
                                         <dl>
 
                                         
 
                                         
+                                            <dt><span class="returnLabel">Returns:</span></dt>
+                                            <dd><p><a href=../util/ValidationResult.html>ValidationResult</a> Every violation found, or <a href=../util/ValidationResult.Valid.html>ValidationResult.Valid</a></p></dd>
+                                        
 
                                         
                                             <dt><span class="sinceLabel">Since:</span></dt>
                                             
-                                                <dd><p>5.0.15</p></dd>
+                                                <dd><p>5.5.0</p></dd>
                                             
                                         
 

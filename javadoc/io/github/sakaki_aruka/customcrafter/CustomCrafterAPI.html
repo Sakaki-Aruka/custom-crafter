@@ -158,13 +158,6 @@ public class <span class="typeNameLabel"><a href=CustomCrafterAPI.html>CustomCra
 }</code></pre></td>
                                         </tr>
                                         
-                                        <tr class="rowColor">
-                                            <td class="colFirst"><code>public enum</code></td>
-                                            <th class="colSecond" scope="row"><code><a href="CustomCrafterAPI.NameStrictLevel.html">CustomCrafterAPI.NameStrictLevel</a></span></code>
-                                            </th>
-                                            <td class="colLast"><p>Restriction level for recipe name duplication, applied during recipe registration.</p><p>Introduced to prevent confusion when multiple recipes are displayed simultaneously.</p><ul><li><p><a href=CustomCrafterAPI.NameStrictLevel.html#NOTHING>NOTHING</a>: No restriction.</p></li><li><p><a href=CustomCrafterAPI.NameStrictLevel.html#WEAK>WEAK</a>: A recipe cannot be registered if an existing recipe has an exactly matching name.</p></li><li><p><a href=CustomCrafterAPI.NameStrictLevel.html#STRICT>STRICT</a>: A recipe cannot be registered if its name, with all whitespace removed, matches an existing recipe name.</p></li></ul></td>
-                                        </tr>
-                                        
                                     </table>
                                 </div>
                             </li>
@@ -231,8 +224,8 @@ public class <span class="typeNameLabel"><a href=CustomCrafterAPI.html>CustomCra
                                         </tr>
                                         
                                         <tr class="rowColor">
-                                            <td class="colFirst"><code>public final static <a href=https://jd.papermc.io/paper/1.21.4/org/bukkit/Material.html>Material</a></code></td>
-                                            <th class="colSecond" scope="row"><code><a href=CustomCrafterAPI.html#DEFAULT_BASE_BLOCK>DEFAULT_BASE_BLOCK</a></code></th>
+                                            <td class="colFirst"><code>public final static <a href=https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/BiFunction.html>BiFunction</a>&lt;<a href=https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/UUID.html>UUID</a>, <a href=https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Set.html>Set</a>&lt;<a href=https://jd.papermc.io/paper/1.21.4/org/bukkit/block/Block.html>Block</a>&gt;, <a href=https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Boolean.html>Boolean</a>&gt;</code></td>
+                                            <th class="colSecond" scope="row"><code><a href=CustomCrafterAPI.html#DEFAULT_BASE_BLOCK_CHECKER>DEFAULT_BASE_BLOCK_CHECKER</a></code></th>
                                             <td class="colLast"></td>
                                         </tr>
                                         
@@ -261,18 +254,12 @@ public class <span class="typeNameLabel"><a href=CustomCrafterAPI.html>CustomCra
                                         </tr>
                                         
                                         <tr class="altColor">
-                                            <td class="colFirst"><code>public final static <a href=CustomCrafterAPI.NameStrictLevel.html>CustomCrafterAPI.NameStrictLevel</a></code></td>
-                                            <th class="colSecond" scope="row"><code><a href=CustomCrafterAPI.html#DEFAULT_RECIPE_NAME_STRICT_LEVEL>DEFAULT_RECIPE_NAME_STRICT_LEVEL</a></code></th>
-                                            <td class="colLast"></td>
-                                        </tr>
-                                        
-                                        <tr class="rowColor">
                                             <td class="colFirst"><code>public final static <a href=ui/AllCandidateUIDesigner.html>AllCandidateUIDesigner</a></code></td>
                                             <th class="colSecond" scope="row"><code><a href=CustomCrafterAPI.html#DEFAULT_ALL_CANDIDATE_UI_DESIGNER>DEFAULT_ALL_CANDIDATE_UI_DESIGNER</a></code></th>
                                             <td class="colLast"></td>
                                         </tr>
                                         
-                                        <tr class="altColor">
+                                        <tr class="rowColor">
                                             <td class="colFirst"><code>public final static <a href=CustomCrafterAPI.html>CustomCrafterAPI</a></code></td>
                                             <th class="colSecond" scope="row"><code><a href=CustomCrafterAPI.html#INSTANCE>INSTANCE</a></code></th>
                                             <td class="colLast"></td>
@@ -384,27 +371,27 @@ public class <span class="typeNameLabel"><a href=CustomCrafterAPI.html>CustomCra
                                         </tr>
                                         
                                         <tr id="i4" class="altColor">
-                                            <td class="colFirst"><code>final static <a href=https://jd.papermc.io/paper/1.21.4/org/bukkit/Material.html>Material</a></code>
+                                            <td class="colFirst"><code>final static <a href=https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/BiFunction.html>BiFunction</a>&lt;<a href=https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/UUID.html>UUID</a>, <a href=https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Set.html>Set</a>&lt;<a href=https://jd.papermc.io/paper/1.21.4/org/bukkit/block/Block.html>Block</a>&gt;, <a href=https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Boolean.html>Boolean</a>&gt;</code>
                                             </td>
-                                            <th class="colSecond" scope="row"><code><a href=CustomCrafterAPI.html#getBaseBlock()>getBaseBlock</a>() </code>
+                                            <th class="colSecond" scope="row"><code><a href=CustomCrafterAPI.html#getBaseBlockChecker()>getBaseBlockChecker</a>() </code>
                                             </th>
-                                            <td class="colLast">Gets a base block type.</td>
+                                            <td class="colLast">Returns a current base block checker.</td>
                                         </tr>
                                         
                                         <tr id="i5" class="rowColor">
                                             <td class="colFirst"><code>final static <a href=https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-unit/index.html>Unit</a></code>
                                             </td>
-                                            <th class="colSecond" scope="row"><code><a href=CustomCrafterAPI.html#setBaseBlock(org.bukkit.Material,java.lang.Boolean)>setBaseBlock</a>(<a href=https://jd.papermc.io/paper/1.21.4/org/bukkit/Material.html>Material</a> type, <a href=https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Boolean.html>Boolean</a> calledAsync) </code>
+                                            <th class="colSecond" scope="row"><code><a href=CustomCrafterAPI.html#setBaseBlockChecker(java.util.function.BiFunction,java.lang.Boolean)>setBaseBlockChecker</a>(<a href=https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/BiFunction.html>BiFunction</a>&lt;<a href=https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/UUID.html>UUID</a>, <a href=https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Set.html>Set</a>&lt;<a href=https://jd.papermc.io/paper/1.21.4/org/bukkit/block/Block.html>Block</a>&gt;, <a href=https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Boolean.html>Boolean</a>&gt; checker, <a href=https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Boolean.html>Boolean</a> calledAsync) </code>
                                             </th>
-                                            <td class="colLast">Sets base block with given material.</td>
+                                            <td class="colLast">Sets a base block checker.</td>
                                         </tr>
                                         
                                         <tr id="i6" class="altColor">
                                             <td class="colFirst"><code>final static <a href=https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-unit/index.html>Unit</a></code>
                                             </td>
-                                            <th class="colSecond" scope="row"><code><a href=CustomCrafterAPI.html#setBaseBlock(org.bukkit.Material,java.lang.Boolean)>setBaseBlock</a>(<a href=https://jd.papermc.io/paper/1.21.4/org/bukkit/Material.html>Material</a> type) </code>
+                                            <th class="colSecond" scope="row"><code><a href=CustomCrafterAPI.html#setBaseBlockChecker(java.util.function.BiFunction,java.lang.Boolean)>setBaseBlockChecker</a>(<a href=https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/BiFunction.html>BiFunction</a>&lt;<a href=https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/UUID.html>UUID</a>, <a href=https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Set.html>Set</a>&lt;<a href=https://jd.papermc.io/paper/1.21.4/org/bukkit/block/Block.html>Block</a>&gt;, <a href=https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Boolean.html>Boolean</a>&gt; checker) </code>
                                             </th>
-                                            <td class="colLast">Sets base block with given material.</td>
+                                            <td class="colLast">Sets a base block checker.</td>
                                         </tr>
                                         
                                         <tr id="i7" class="rowColor">
@@ -488,7 +475,7 @@ public class <span class="typeNameLabel"><a href=CustomCrafterAPI.html>CustomCra
                                         </tr>
                                         
                                         <tr id="i17" class="rowColor">
-                                            <td class="colFirst"><code>final static <a href=https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-unit/index.html>Unit</a></code>
+                                            <td class="colFirst"><code>final static <a href=util/ValidationResult.html>ValidationResult</a></code>
                                             </td>
                                             <th class="colSecond" scope="row"><code><a href=CustomCrafterAPI.html#setCraftUIDesigner(io.github.sakaki_aruka.customcrafter.ui.CraftUIDesigner,java.lang.Boolean)>setCraftUIDesigner</a>(<a href=ui/CraftUIDesigner.html>CraftUIDesigner</a> designer, <a href=https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Boolean.html>Boolean</a> calledAsync) </code>
                                             </th>
@@ -496,7 +483,7 @@ public class <span class="typeNameLabel"><a href=CustomCrafterAPI.html>CustomCra
                                         </tr>
                                         
                                         <tr id="i18" class="altColor">
-                                            <td class="colFirst"><code>final static <a href=https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-unit/index.html>Unit</a></code>
+                                            <td class="colFirst"><code>final static <a href=util/ValidationResult.html>ValidationResult</a></code>
                                             </td>
                                             <th class="colSecond" scope="row"><code><a href=CustomCrafterAPI.html#setCraftUIDesigner(io.github.sakaki_aruka.customcrafter.ui.CraftUIDesigner,java.lang.Boolean)>setCraftUIDesigner</a>(<a href=ui/CraftUIDesigner.html>CraftUIDesigner</a> designer) </code>
                                             </th>
@@ -530,100 +517,44 @@ public class <span class="typeNameLabel"><a href=CustomCrafterAPI.html>CustomCra
                                         <tr id="i22" class="altColor">
                                             <td class="colFirst"><code>final static <a href=https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html>List</a>&lt;<a href=recipe/CRecipe.html>CRecipe</a>&gt;</code>
                                             </td>
-                                            <th class="colSecond" scope="row"><code><a href=CustomCrafterAPI.html#getRegisteredRecipeFromPlugin(org.bukkit.plugin.java.JavaPlugin)>getRegisteredRecipeFromPlugin</a>(<a href=https://jd.papermc.io/paper/1.21.4/org/bukkit/plugin/java/JavaPlugin.html>JavaPlugin</a> plugin) </code>
-                                            </th>
-                                            <td class="colLast">Returns recipes that are registered by given plugin instance.</td>
-                                        </tr>
-                                        
-                                        <tr id="i23" class="rowColor">
-                                            <td class="colFirst"><code>final static <a href=CustomCrafterAPI.NameStrictLevel.html>CustomCrafterAPI.NameStrictLevel</a></code>
-                                            </td>
-                                            <th class="colSecond" scope="row"><code><a href=CustomCrafterAPI.html#getRecipeNameStrictLevel()>getRecipeNameStrictLevel</a>() </code>
-                                            </th>
-                                            <td class="colLast">Returns current recipe-name-strict-level</td>
-                                        </tr>
-                                        
-                                        <tr id="i24" class="altColor">
-                                            <td class="colFirst"><code>final static <a href=https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-unit/index.html>Unit</a></code>
-                                            </td>
-                                            <th class="colSecond" scope="row"><code><a href=CustomCrafterAPI.html#setRecipeNameStrictLevel(io.github.sakaki_aruka.customcrafter.CustomCrafterAPI.NameStrictLevel,java.lang.Boolean)>setRecipeNameStrictLevel</a>(<a href=CustomCrafterAPI.NameStrictLevel.html>CustomCrafterAPI.NameStrictLevel</a> level, <a href=https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Boolean.html>Boolean</a> calledAsync) </code>
-                                            </th>
-                                            <td class="colLast">Sets the recipe name strict level.</td>
-                                        </tr>
-                                        
-                                        <tr id="i25" class="rowColor">
-                                            <td class="colFirst"><code>final static <a href=https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-unit/index.html>Unit</a></code>
-                                            </td>
-                                            <th class="colSecond" scope="row"><code><a href=CustomCrafterAPI.html#setRecipeNameStrictLevel(io.github.sakaki_aruka.customcrafter.CustomCrafterAPI.NameStrictLevel,java.lang.Boolean)>setRecipeNameStrictLevel</a>(<a href=CustomCrafterAPI.NameStrictLevel.html>CustomCrafterAPI.NameStrictLevel</a> level) </code>
-                                            </th>
-                                            <td class="colLast">Sets the recipe name strict level.</td>
-                                        </tr>
-                                        
-                                        <tr id="i26" class="altColor">
-                                            <td class="colFirst"><code>final static <a href=https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html>List</a>&lt;<a href=recipe/CRecipe.html>CRecipe</a>&gt;</code>
-                                            </td>
                                             <th class="colSecond" scope="row"><code><a href=CustomCrafterAPI.html#getRecipes()>getRecipes</a>() </code>
                                             </th>
                                             <td class="colLast">Returns an immutable list of all registered recipes.</td>
                                         </tr>
                                         
+                                        <tr id="i23" class="rowColor">
+                                            <td class="colFirst"><code>final static <a href=util/ValidationResult.html>ValidationResult</a></code>
+                                            </td>
+                                            <th class="colSecond" scope="row"><code><a href=CustomCrafterAPI.html#registerRecipe(java.util.List,java.lang.Boolean)>registerRecipe</a>(<a href=https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html>List</a>&lt;<a href=recipe/CRecipe.html>CRecipe</a>&gt; recipes, <a href=https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Boolean.html>Boolean</a> calledAsync) </code>
+                                            </th>
+                                            <td class="colLast">Registers the provided recipes and fires <a href=event/RegisterCustomRecipeEvent.html>RegisterCustomRecipeEvent</a>.</td>
+                                        </tr>
+                                        
+                                        <tr id="i24" class="altColor">
+                                            <td class="colFirst"><code>final static <a href=util/ValidationResult.html>ValidationResult</a></code>
+                                            </td>
+                                            <th class="colSecond" scope="row"><code><a href=CustomCrafterAPI.html#registerRecipe(java.util.List,java.lang.Boolean)>registerRecipe</a>(<a href=https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html>List</a>&lt;<a href=recipe/CRecipe.html>CRecipe</a>&gt; recipes) </code>
+                                            </th>
+                                            <td class="colLast">Registers the provided recipes and fires <a href=event/RegisterCustomRecipeEvent.html>RegisterCustomRecipeEvent</a>.</td>
+                                        </tr>
+                                        
+                                        <tr id="i25" class="rowColor">
+                                            <td class="colFirst"><code>final static <a href=https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-unit/index.html>Unit</a></code>
+                                            </td>
+                                            <th class="colSecond" scope="row"><code><a href=CustomCrafterAPI.html#unregisterRecipe(java.lang.String,java.lang.Boolean)>unregisterRecipe</a>(<a href=https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html>String</a> name, <a href=https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Boolean.html>Boolean</a> calledAsync) </code>
+                                            </th>
+                                            <td class="colLast">Unregisters every recipe whose name exactly matches <a href=CustomCrafterAPI.html#unregisterRecipe(java.lang.String,java.lang.Boolean)>name</a>, regardless of which plugin registered it.</td>
+                                        </tr>
+                                        
+                                        <tr id="i26" class="altColor">
+                                            <td class="colFirst"><code>final static <a href=https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-unit/index.html>Unit</a></code>
+                                            </td>
+                                            <th class="colSecond" scope="row"><code><a href=CustomCrafterAPI.html#unregisterRecipe(java.lang.String,java.lang.Boolean)>unregisterRecipe</a>(<a href=https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html>String</a> name) </code>
+                                            </th>
+                                            <td class="colLast">Unregisters every recipe whose name exactly matches <a href=CustomCrafterAPI.html#unregisterRecipe(java.lang.String,java.lang.Boolean)>name</a>, regardless of which plugin registered it.</td>
+                                        </tr>
+                                        
                                         <tr id="i27" class="rowColor">
-                                            <td class="colFirst"><code>final static <a href=https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-unit/index.html>Unit</a></code>
-                                            </td>
-                                            <th class="colSecond" scope="row"><code><a href=CustomCrafterAPI.html#registerRecipe(java.util.List,org.bukkit.plugin.java.JavaPlugin,java.lang.Boolean)>registerRecipe</a>(<a href=https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html>List</a>&lt;<a href=recipe/CRecipe.html>CRecipe</a>&gt; recipes, <a href=https://jd.papermc.io/paper/1.21.4/org/bukkit/plugin/java/JavaPlugin.html>JavaPlugin</a> plugin, <a href=https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Boolean.html>Boolean</a> calledAsync) </code>
-                                            </th>
-                                            <td class="colLast">Registers the provided recipes and fires <a href=event/RegisterCustomRecipeEvent.html>RegisterCustomRecipeEvent</a>.</td>
-                                        </tr>
-                                        
-                                        <tr id="i28" class="altColor">
-                                            <td class="colFirst"><code>final static <a href=https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-unit/index.html>Unit</a></code>
-                                            </td>
-                                            <th class="colSecond" scope="row"><code><a href=CustomCrafterAPI.html#registerRecipe(java.util.List,org.bukkit.plugin.java.JavaPlugin,java.lang.Boolean)>registerRecipe</a>(<a href=https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html>List</a>&lt;<a href=recipe/CRecipe.html>CRecipe</a>&gt; recipes, <a href=https://jd.papermc.io/paper/1.21.4/org/bukkit/plugin/java/JavaPlugin.html>JavaPlugin</a> plugin) </code>
-                                            </th>
-                                            <td class="colLast">Registers the provided recipes and fires <a href=event/RegisterCustomRecipeEvent.html>RegisterCustomRecipeEvent</a>.</td>
-                                        </tr>
-                                        
-                                        <tr id="i29" class="rowColor">
-                                            <td class="colFirst"><code>final static <a href=https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-unit/index.html>Unit</a></code>
-                                            </td>
-                                            <th class="colSecond" scope="row"><code><a href=CustomCrafterAPI.html#registerRecipe(java.util.List,org.bukkit.plugin.java.JavaPlugin,java.lang.Boolean)>registerRecipe</a>(<a href=https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html>List</a>&lt;<a href=recipe/CRecipe.html>CRecipe</a>&gt; recipes) </code>
-                                            </th>
-                                            <td class="colLast">Registers the provided recipes and fires <a href=event/RegisterCustomRecipeEvent.html>RegisterCustomRecipeEvent</a>.</td>
-                                        </tr>
-                                        
-                                        <tr id="i30" class="altColor">
-                                            <td class="colFirst"><code>final static <a href=https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-unit/index.html>Unit</a></code>
-                                            </td>
-                                            <th class="colSecond" scope="row"><code><a href=CustomCrafterAPI.html#unregisterRecipe(java.lang.String,org.bukkit.plugin.java.JavaPlugin,java.lang.Boolean)>unregisterRecipe</a>(<a href=https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html>String</a> name, <a href=https://jd.papermc.io/paper/1.21.4/org/bukkit/plugin/java/JavaPlugin.html>JavaPlugin</a> plugin, <a href=https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Boolean.html>Boolean</a> calledAsync) </code>
-                                            </th>
-                                            <td class="colLast">Unregisters recipes that match the specified conditions.</td>
-                                        </tr>
-                                        
-                                        <tr id="i31" class="rowColor">
-                                            <td class="colFirst"><code>final static <a href=https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-unit/index.html>Unit</a></code>
-                                            </td>
-                                            <th class="colSecond" scope="row"><code><a href=CustomCrafterAPI.html#unregisterRecipe(java.lang.String,org.bukkit.plugin.java.JavaPlugin,java.lang.Boolean)>unregisterRecipe</a>(<a href=https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html>String</a> name, <a href=https://jd.papermc.io/paper/1.21.4/org/bukkit/plugin/java/JavaPlugin.html>JavaPlugin</a> plugin) </code>
-                                            </th>
-                                            <td class="colLast">Unregisters recipes that match the specified conditions.</td>
-                                        </tr>
-                                        
-                                        <tr id="i32" class="altColor">
-                                            <td class="colFirst"><code>final static <a href=https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-unit/index.html>Unit</a></code>
-                                            </td>
-                                            <th class="colSecond" scope="row"><code><a href=CustomCrafterAPI.html#unregisterRecipe(java.lang.String,org.bukkit.plugin.java.JavaPlugin,java.lang.Boolean)>unregisterRecipe</a>(<a href=https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html>String</a> name) </code>
-                                            </th>
-                                            <td class="colLast">Unregisters recipes that match the specified conditions.</td>
-                                        </tr>
-                                        
-                                        <tr id="i33" class="rowColor">
-                                            <td class="colFirst"><code>final static <a href=https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-unit/index.html>Unit</a></code>
-                                            </td>
-                                            <th class="colSecond" scope="row"><code><a href=CustomCrafterAPI.html#unregisterRecipe(java.lang.String,org.bukkit.plugin.java.JavaPlugin,java.lang.Boolean)>unregisterRecipe</a>() </code>
-                                            </th>
-                                            <td class="colLast">Unregisters recipes that match the specified conditions.</td>
-                                        </tr>
-                                        
-                                        <tr id="i34" class="altColor">
                                             <td class="colFirst"><code>final static <a href=https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-unit/index.html>Unit</a></code>
                                             </td>
                                             <th class="colSecond" scope="row"><code><a href=CustomCrafterAPI.html#unregisterAllRecipes(java.lang.Boolean)>unregisterAllRecipes</a>(<a href=https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Boolean.html>Boolean</a> calledAsync) </code>
@@ -631,7 +562,7 @@ public class <span class="typeNameLabel"><a href=CustomCrafterAPI.html>CustomCra
                                             <td class="colLast">Unregisters all registered recipes.</td>
                                         </tr>
                                         
-                                        <tr id="i35" class="rowColor">
+                                        <tr id="i28" class="altColor">
                                             <td class="colFirst"><code>final static <a href=ui/AllCandidateUIDesigner.html>AllCandidateUIDesigner</a></code>
                                             </td>
                                             <th class="colSecond" scope="row"><code><a href=CustomCrafterAPI.html#getAllCandidateUIDesigner()>getAllCandidateUIDesigner</a>() </code>
@@ -639,15 +570,23 @@ public class <span class="typeNameLabel"><a href=CustomCrafterAPI.html>CustomCra
                                             <td class="colLast">Returns current <a href=ui/AllCandidateUIDesigner.html>AllCandidateUIDesigner</a></td>
                                         </tr>
                                         
-                                        <tr id="i36" class="altColor">
-                                            <td class="colFirst"><code>final static <a href=https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-unit/index.html>Unit</a></code>
+                                        <tr id="i29" class="rowColor">
+                                            <td class="colFirst"><code>final static <a href=util/ValidationResult.html>ValidationResult</a></code>
                                             </td>
                                             <th class="colSecond" scope="row"><code><a href=CustomCrafterAPI.html#setAllCandidateUIDesigner(io.github.sakaki_aruka.customcrafter.ui.AllCandidateUIDesigner)>setAllCandidateUIDesigner</a>(<a href=ui/AllCandidateUIDesigner.html>AllCandidateUIDesigner</a> designer) </code>
                                             </th>
                                             <td class="colLast">Sets the <a href=ui/AllCandidateUIDesigner.html>AllCandidateUIDesigner</a>.</td>
                                         </tr>
                                         
-                                        <tr id="i37" class="rowColor">
+                                        <tr id="i30" class="altColor">
+                                            <td class="colFirst"><code>final static FoliaLib</code>
+                                            </td>
+                                            <th class="colSecond" scope="row"><code><a href=CustomCrafterAPI.html#getAsyncAPIInstance()>getAsyncAPIInstance</a>() </code>
+                                            </th>
+                                            <td class="colLast">Returns AsyncAPI (FoliaLib) instance.</td>
+                                        </tr>
+                                        
+                                        <tr id="i31" class="rowColor">
                                             <td class="colFirst"><code>final <a href=CustomCrafterAPI.VersionType.html>CustomCrafterAPI.VersionType</a></code>
                                             </td>
                                             <th class="colSecond" scope="row"><code><a href=CustomCrafterAPI.html#getVERSION_TYPE()>getVERSION_TYPE</a>() </code>
@@ -848,16 +787,16 @@ fun onEnable() {
                                     </li>
                                 </ul>
                                 
-                                <a id="getBaseBlock()">
+                                <a id="getBaseBlockChecker()">
                                     <!--   -->
                                 </a>
                                 <ul class=
                                               "blockList"
                                           >
                                     <li class="blockList">
-                                        <h4>getBaseBlock</h4>
-                                        <pre class="methodSignature"> final static <a href=https://jd.papermc.io/paper/1.21.4/org/bukkit/Material.html>Material</a> <a href=CustomCrafterAPI.html#getBaseBlock()>getBaseBlock</a>()</pre>
-                                        <div class="block"><p>Gets a base block type.</p></div>
+                                        <h4>getBaseBlockChecker</h4>
+                                        <pre class="methodSignature"> final static <a href=https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/BiFunction.html>BiFunction</a>&lt;<a href=https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/UUID.html>UUID</a>, <a href=https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Set.html>Set</a>&lt;<a href=https://jd.papermc.io/paper/1.21.4/org/bukkit/block/Block.html>Block</a>&gt;, <a href=https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Boolean.html>Boolean</a>&gt; <a href=CustomCrafterAPI.html#getBaseBlockChecker()>getBaseBlockChecker</a>()</pre>
+                                        <div class="block"><p>Returns a current base block checker.</p><p>The checker receives the UUID of the player who clicked a crafting table and the blocks placed directly beneath it (<code>side size × side size</code>, see <a href=CustomCrafterAPI.html#getBaseBlockSideSize()>getBaseBlockSideSize</a>), and returns whether the Custom Craft UI should be opened.</p></div>
 
                                         <dl>
 
@@ -865,13 +804,13 @@ fun onEnable() {
 
                                         
                                             <dt><span class="returnLabel">Returns:</span></dt>
-                                            <dd><p><a href=https://jd.papermc.io/paper/1.21.4/org/bukkit/Material.html>Material</a> base block type</p></dd>
+                                            <dd><p><a href=https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/BiFunction.html>BiFunction</a> current base block checker (<code>BiFunction&lt;UUID, Set&lt;Block&gt;, Boolean&gt;</code>)</p></dd>
                                         
 
                                         
                                             <dt><span class="sinceLabel">Since:</span></dt>
                                             
-                                                <dd><p>5.0.9</p></dd>
+                                                <dd><p>5.5.0</p></dd>
                                             
                                         
 
@@ -879,16 +818,19 @@ fun onEnable() {
                                     </li>
                                 </ul>
                                 
-                                <a id="setBaseBlock(org.bukkit.Material,java.lang.Boolean)">
+                                <a id="setBaseBlockChecker(java.util.function.BiFunction,java.lang.Boolean)">
                                     <!--   -->
                                 </a>
                                 <ul class=
                                               "blockList"
                                           >
                                     <li class="blockList">
-                                        <h4>setBaseBlock</h4>
-                                        <pre class="methodSignature">@<a href=https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.jvm/-jvm-overloads/index.html>JvmOverloads</a>() final static <a href=https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-unit/index.html>Unit</a> <a href=CustomCrafterAPI.html#setBaseBlock(org.bukkit.Material,java.lang.Boolean)>setBaseBlock</a>(<a href=https://jd.papermc.io/paper/1.21.4/org/bukkit/Material.html>Material</a> type, <a href=https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Boolean.html>Boolean</a> calledAsync)</pre>
-                                        <div class="block"><p>Sets base block with given material.</p><p>If a given material is not a block type, throws <a href=https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-illegal-argument-exception/index.html>IllegalArgumentException</a>.</p></div>
+                                        <h4>setBaseBlockChecker</h4>
+                                        <pre class="methodSignature">@<a href=https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.jvm/-jvm-overloads/index.html>JvmOverloads</a>() final static <a href=https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-unit/index.html>Unit</a> <a href=CustomCrafterAPI.html#setBaseBlockChecker(java.util.function.BiFunction,java.lang.Boolean)>setBaseBlockChecker</a>(<a href=https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/BiFunction.html>BiFunction</a>&lt;<a href=https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/UUID.html>UUID</a>, <a href=https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Set.html>Set</a>&lt;<a href=https://jd.papermc.io/paper/1.21.4/org/bukkit/block/Block.html>Block</a>&gt;, <a href=https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Boolean.html>Boolean</a>&gt; checker, <a href=https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Boolean.html>Boolean</a> calledAsync)</pre>
+                                        <div class="block"><p>Sets a base block checker.</p><p>The checker receives the UUID of the player who clicked a crafting table and the blocks placed directly beneath it (<code>side size × side size</code>, see <a href=CustomCrafterAPI.html#getBaseBlockSideSize()>getBaseBlockSideSize</a>), and returns whether the Custom Craft UI should be opened.</p><pre><code>// Opens the UI only when all base blocks are diamond blocks.
+CustomCrafterAPI.setBaseBlockChecker { _, blocks -&gt;
+    blocks.all { b -&gt; b.type == Material.DIAMOND_BLOCK }
+}</code></pre><p>Default = <a href=CustomCrafterAPI.html#DEFAULT_BASE_BLOCK_CHECKER>DEFAULT_BASE_BLOCK_CHECKER</a> (all blocks are <a href=https://jd.papermc.io/paper/1.21.4/org/bukkit/Material.html#GOLD_BLOCK>Material.GOLD_BLOCK</a>)</p></div>
 
                                         <dl>
 
@@ -896,7 +838,7 @@ fun onEnable() {
                                             <dt><span class="paramLabel">Parameters:</span></dt>
                                             
                                             
-                                            <dd><code>type</code> - base block type</dd>
+                                            <dd><code>checker</code> - New base block checker</dd>
                                             
                                             
                                             
@@ -910,7 +852,7 @@ fun onEnable() {
                                         
                                             <dt><span class="sinceLabel">Since:</span></dt>
                                             
-                                                <dd><p>5.0.9</p></dd>
+                                                <dd><p>5.5.0</p></dd>
                                             
                                         
 
@@ -918,16 +860,19 @@ fun onEnable() {
                                     </li>
                                 </ul>
                                 
-                                <a id="setBaseBlock(org.bukkit.Material)">
+                                <a id="setBaseBlockChecker(java.util.function.BiFunction)">
                                     <!--   -->
                                 </a>
                                 <ul class=
                                               "blockList"
                                           >
                                     <li class="blockList">
-                                        <h4>setBaseBlock</h4>
-                                        <pre class="methodSignature">@<a href=https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.jvm/-jvm-overloads/index.html>JvmOverloads</a>() final static <a href=https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-unit/index.html>Unit</a> <a href=CustomCrafterAPI.html#setBaseBlock(org.bukkit.Material,java.lang.Boolean)>setBaseBlock</a>(<a href=https://jd.papermc.io/paper/1.21.4/org/bukkit/Material.html>Material</a> type)</pre>
-                                        <div class="block"><p>Sets base block with given material.</p><p>If a given material is not a block type, throws <a href=https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-illegal-argument-exception/index.html>IllegalArgumentException</a>.</p></div>
+                                        <h4>setBaseBlockChecker</h4>
+                                        <pre class="methodSignature">@<a href=https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.jvm/-jvm-overloads/index.html>JvmOverloads</a>() final static <a href=https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-unit/index.html>Unit</a> <a href=CustomCrafterAPI.html#setBaseBlockChecker(java.util.function.BiFunction,java.lang.Boolean)>setBaseBlockChecker</a>(<a href=https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/BiFunction.html>BiFunction</a>&lt;<a href=https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/UUID.html>UUID</a>, <a href=https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Set.html>Set</a>&lt;<a href=https://jd.papermc.io/paper/1.21.4/org/bukkit/block/Block.html>Block</a>&gt;, <a href=https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Boolean.html>Boolean</a>&gt; checker)</pre>
+                                        <div class="block"><p>Sets a base block checker.</p><p>The checker receives the UUID of the player who clicked a crafting table and the blocks placed directly beneath it (<code>side size × side size</code>, see <a href=CustomCrafterAPI.html#getBaseBlockSideSize()>getBaseBlockSideSize</a>), and returns whether the Custom Craft UI should be opened.</p><pre><code>// Opens the UI only when all base blocks are diamond blocks.
+CustomCrafterAPI.setBaseBlockChecker { _, blocks -&gt;
+    blocks.all { b -&gt; b.type == Material.DIAMOND_BLOCK }
+}</code></pre><p>Default = <a href=CustomCrafterAPI.html#DEFAULT_BASE_BLOCK_CHECKER>DEFAULT_BASE_BLOCK_CHECKER</a> (all blocks are <a href=https://jd.papermc.io/paper/1.21.4/org/bukkit/Material.html#GOLD_BLOCK>Material.GOLD_BLOCK</a>)</p></div>
 
                                         <dl>
 
@@ -935,7 +880,7 @@ fun onEnable() {
                                             <dt><span class="paramLabel">Parameters:</span></dt>
                                             
                                             
-                                            <dd><code>type</code> - base block type</dd>
+                                            <dd><code>checker</code> - New base block checker</dd>
                                             
                                             
                                         
@@ -945,7 +890,7 @@ fun onEnable() {
                                         
                                             <dt><span class="sinceLabel">Since:</span></dt>
                                             
-                                                <dd><p>5.0.9</p></dd>
+                                                <dd><p>5.5.0</p></dd>
                                             
                                         
 
@@ -1298,8 +1243,8 @@ fun onEnable() {
                                           >
                                     <li class="blockList">
                                         <h4>setCraftUIDesigner</h4>
-                                        <pre class="methodSignature">@<a href=https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.jvm/-jvm-overloads/index.html>JvmOverloads</a>() final static <a href=https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-unit/index.html>Unit</a> <a href=CustomCrafterAPI.html#setCraftUIDesigner(io.github.sakaki_aruka.customcrafter.ui.CraftUIDesigner,java.lang.Boolean)>setCraftUIDesigner</a>(<a href=ui/CraftUIDesigner.html>CraftUIDesigner</a> designer, <a href=https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Boolean.html>Boolean</a> calledAsync)</pre>
-                                        <div class="block"><p>Sets a new CraftUI designer if a specified is valid.</p></div>
+                                        <pre class="methodSignature">@<a href=https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.jvm/-jvm-overloads/index.html>JvmOverloads</a>() final static <a href=util/ValidationResult.html>ValidationResult</a> <a href=CustomCrafterAPI.html#setCraftUIDesigner(io.github.sakaki_aruka.customcrafter.ui.CraftUIDesigner,java.lang.Boolean)>setCraftUIDesigner</a>(<a href=ui/CraftUIDesigner.html>CraftUIDesigner</a> designer, <a href=https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Boolean.html>Boolean</a> calledAsync)</pre>
+                                        <div class="block"><p>Sets a new CraftUI designer if a specified is valid.</p><p>The designer is validated with <a href=ui/CraftUIDesigner.Baked.html#validate()>CraftUIDesigner.Baked.validate</a>. If it is invalid, the current designer is kept and no event is fired.</p></div>
 
                                         <dl>
 
@@ -1316,6 +1261,9 @@ fun onEnable() {
                                             
                                         
 
+                                        
+                                            <dt><span class="returnLabel">Returns:</span></dt>
+                                            <dd><p><a href=util/ValidationResult.Valid.html>ValidationResult</a> if set. Otherwise every violation found.</p></dd>
                                         
 
                                         
@@ -1337,8 +1285,8 @@ fun onEnable() {
                                           >
                                     <li class="blockList">
                                         <h4>setCraftUIDesigner</h4>
-                                        <pre class="methodSignature">@<a href=https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.jvm/-jvm-overloads/index.html>JvmOverloads</a>() final static <a href=https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-unit/index.html>Unit</a> <a href=CustomCrafterAPI.html#setCraftUIDesigner(io.github.sakaki_aruka.customcrafter.ui.CraftUIDesigner,java.lang.Boolean)>setCraftUIDesigner</a>(<a href=ui/CraftUIDesigner.html>CraftUIDesigner</a> designer)</pre>
-                                        <div class="block"><p>Sets a new CraftUI designer if a specified is valid.</p></div>
+                                        <pre class="methodSignature">@<a href=https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.jvm/-jvm-overloads/index.html>JvmOverloads</a>() final static <a href=util/ValidationResult.html>ValidationResult</a> <a href=CustomCrafterAPI.html#setCraftUIDesigner(io.github.sakaki_aruka.customcrafter.ui.CraftUIDesigner,java.lang.Boolean)>setCraftUIDesigner</a>(<a href=ui/CraftUIDesigner.html>CraftUIDesigner</a> designer)</pre>
+                                        <div class="block"><p>Sets a new CraftUI designer if a specified is valid.</p><p>The designer is validated with <a href=ui/CraftUIDesigner.Baked.html#validate()>CraftUIDesigner.Baked.validate</a>. If it is invalid, the current designer is kept and no event is fired.</p></div>
 
                                         <dl>
 
@@ -1351,6 +1299,9 @@ fun onEnable() {
                                             
                                         
 
+                                        
+                                            <dt><span class="returnLabel">Returns:</span></dt>
+                                            <dd><p><a href=util/ValidationResult.Valid.html>ValidationResult</a> if set. Otherwise every violation found.</p></dd>
                                         
 
                                         
@@ -1471,149 +1422,6 @@ fun onEnable() {
                                     </li>
                                 </ul>
                                 
-                                <a id="getRegisteredRecipeFromPlugin(org.bukkit.plugin.java.JavaPlugin)">
-                                    <!--   -->
-                                </a>
-                                <ul class=
-                                              "blockList"
-                                          >
-                                    <li class="blockList">
-                                        <h4>getRegisteredRecipeFromPlugin</h4>
-                                        <pre class="methodSignature"> final static <a href=https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html>List</a>&lt;<a href=recipe/CRecipe.html>CRecipe</a>&gt; <a href=CustomCrafterAPI.html#getRegisteredRecipeFromPlugin(org.bukkit.plugin.java.JavaPlugin)>getRegisteredRecipeFromPlugin</a>(<a href=https://jd.papermc.io/paper/1.21.4/org/bukkit/plugin/java/JavaPlugin.html>JavaPlugin</a> plugin)</pre>
-                                        <div class="block"><p>Returns recipes that are registered by given plugin instance.</p></div>
-
-                                        <dl>
-
-                                        
-                                            <dt><span class="paramLabel">Parameters:</span></dt>
-                                            
-                                            
-                                            <dd><code>plugin</code> - Search plugin instance</dd>
-                                            
-                                            
-                                        
-
-                                        
-                                            <dt><span class="returnLabel">Returns:</span></dt>
-                                            <dd><p><a href=https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/-list/index.html>List</a> list of matched recipes (<code>List&lt;CRecipe&gt;</code>)</p></dd>
-                                        
-
-                                        
-                                            <dt><span class="sinceLabel">Since:</span></dt>
-                                            
-                                                <dd><p>5.2.0</p></dd>
-                                            
-                                        
-
-                                        </dl>
-                                    </li>
-                                </ul>
-                                
-                                <a id="getRecipeNameStrictLevel()">
-                                    <!--   -->
-                                </a>
-                                <ul class=
-                                              "blockList"
-                                          >
-                                    <li class="blockList">
-                                        <h4>getRecipeNameStrictLevel</h4>
-                                        <pre class="methodSignature"> final static <a href=CustomCrafterAPI.NameStrictLevel.html>CustomCrafterAPI.NameStrictLevel</a> <a href=CustomCrafterAPI.html#getRecipeNameStrictLevel()>getRecipeNameStrictLevel</a>()</pre>
-                                        <div class="block"><p>Returns current recipe-name-strict-level</p></div>
-
-                                        <dl>
-
-                                        
-
-                                        
-                                            <dt><span class="returnLabel">Returns:</span></dt>
-                                            <dd><p><a href=CustomCrafterAPI.NameStrictLevel.html>NameStrictLevel</a> current level</p></dd>
-                                        
-
-                                        
-                                            <dt><span class="sinceLabel">Since:</span></dt>
-                                            
-                                                <dd><p>5.2.0</p></dd>
-                                            
-                                        
-
-                                        </dl>
-                                    </li>
-                                </ul>
-                                
-                                <a id="setRecipeNameStrictLevel(io.github.sakaki_aruka.customcrafter.CustomCrafterAPI.NameStrictLevel,java.lang.Boolean)">
-                                    <!--   -->
-                                </a>
-                                <ul class=
-                                              "blockList"
-                                          >
-                                    <li class="blockList">
-                                        <h4>setRecipeNameStrictLevel</h4>
-                                        <pre class="methodSignature">@<a href=https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.jvm/-jvm-overloads/index.html>JvmOverloads</a>() final static <a href=https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-unit/index.html>Unit</a> <a href=CustomCrafterAPI.html#setRecipeNameStrictLevel(io.github.sakaki_aruka.customcrafter.CustomCrafterAPI.NameStrictLevel,java.lang.Boolean)>setRecipeNameStrictLevel</a>(<a href=CustomCrafterAPI.NameStrictLevel.html>CustomCrafterAPI.NameStrictLevel</a> level, <a href=https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Boolean.html>Boolean</a> calledAsync)</pre>
-                                        <div class="block"><p>Sets the recipe name strict level.</p><p>The level can only change in the stricter direction; loosening is not permitted.</p></div>
-
-                                        <dl>
-
-                                        
-                                            <dt><span class="paramLabel">Parameters:</span></dt>
-                                            
-                                            
-                                            <dd><code>level</code> - Target strict level to apply</dd>
-                                            
-                                            
-                                            
-                                            <dd><code>calledAsync</code> - Called from async processing or not.</dd>
-                                            
-                                            
-                                        
-
-                                        
-
-                                        
-                                            <dt><span class="sinceLabel">Since:</span></dt>
-                                            
-                                                <dd><p>5.2.0</p></dd>
-                                            
-                                        
-
-                                        </dl>
-                                    </li>
-                                </ul>
-                                
-                                <a id="setRecipeNameStrictLevel(io.github.sakaki_aruka.customcrafter.CustomCrafterAPI.NameStrictLevel)">
-                                    <!--   -->
-                                </a>
-                                <ul class=
-                                              "blockList"
-                                          >
-                                    <li class="blockList">
-                                        <h4>setRecipeNameStrictLevel</h4>
-                                        <pre class="methodSignature">@<a href=https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.jvm/-jvm-overloads/index.html>JvmOverloads</a>() final static <a href=https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-unit/index.html>Unit</a> <a href=CustomCrafterAPI.html#setRecipeNameStrictLevel(io.github.sakaki_aruka.customcrafter.CustomCrafterAPI.NameStrictLevel,java.lang.Boolean)>setRecipeNameStrictLevel</a>(<a href=CustomCrafterAPI.NameStrictLevel.html>CustomCrafterAPI.NameStrictLevel</a> level)</pre>
-                                        <div class="block"><p>Sets the recipe name strict level.</p><p>The level can only change in the stricter direction; loosening is not permitted.</p></div>
-
-                                        <dl>
-
-                                        
-                                            <dt><span class="paramLabel">Parameters:</span></dt>
-                                            
-                                            
-                                            <dd><code>level</code> - Target strict level to apply</dd>
-                                            
-                                            
-                                        
-
-                                        
-
-                                        
-                                            <dt><span class="sinceLabel">Since:</span></dt>
-                                            
-                                                <dd><p>5.2.0</p></dd>
-                                            
-                                        
-
-                                        </dl>
-                                    </li>
-                                </ul>
-                                
                                 <a id="getRecipes()">
                                     <!--   -->
                                 </a>
@@ -1640,7 +1448,7 @@ fun onEnable() {
                                     </li>
                                 </ul>
                                 
-                                <a id="registerRecipe(java.util.List,org.bukkit.plugin.java.JavaPlugin,java.lang.Boolean)">
+                                <a id="registerRecipe(java.util.List,java.lang.Boolean)">
                                     <!--   -->
                                 </a>
                                 <ul class=
@@ -1648,8 +1456,11 @@ fun onEnable() {
                                           >
                                     <li class="blockList">
                                         <h4>registerRecipe</h4>
-                                        <pre class="methodSignature">@<a href=https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.jvm/-jvm-overloads/index.html>JvmOverloads</a>() final static <a href=https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-unit/index.html>Unit</a> <a href=CustomCrafterAPI.html#registerRecipe(java.util.List,org.bukkit.plugin.java.JavaPlugin,java.lang.Boolean)>registerRecipe</a>(<a href=https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html>List</a>&lt;<a href=recipe/CRecipe.html>CRecipe</a>&gt; recipes, <a href=https://jd.papermc.io/paper/1.21.4/org/bukkit/plugin/java/JavaPlugin.html>JavaPlugin</a> plugin, <a href=https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Boolean.html>Boolean</a> calledAsync)</pre>
-                                        <div class="block"><p>Registers the provided recipes and fires <a href=event/RegisterCustomRecipeEvent.html>RegisterCustomRecipeEvent</a>.</p></div>
+                                        <pre class="methodSignature">@<a href=https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.jvm/-jvm-overloads/index.html>JvmOverloads</a>() final static <a href=util/ValidationResult.html>ValidationResult</a> <a href=CustomCrafterAPI.html#registerRecipe(java.util.List,java.lang.Boolean)>registerRecipe</a>(<a href=https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html>List</a>&lt;<a href=recipe/CRecipe.html>CRecipe</a>&gt; recipes, <a href=https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Boolean.html>Boolean</a> calledAsync)</pre>
+                                        <div class="block"><p>Registers the provided recipes and fires <a href=event/RegisterCustomRecipeEvent.html>RegisterCustomRecipeEvent</a>.</p><p>Recipes are validated with <a href=recipe/CVanillaRecipe.html#validate()>CRecipe.validate</a> first. If any of them is invalid, none of <a href=CustomCrafterAPI.html#registerRecipe(java.util.List,java.lang.Boolean)>recipes</a> is registered and the event is not fired.</p><pre><code>val result: ValidationResult = CustomCrafterAPI.registerRecipe(listOf(recipe))
+if (!result.isValid) {
+    result.messages().forEach { println(it) }
+}</code></pre></div>
 
                                         <dl>
 
@@ -1658,10 +1469,6 @@ fun onEnable() {
                                             
                                             
                                             <dd><code>recipes</code> - Recipes to register</dd>
-                                            
-                                            
-                                            
-                                            <dd><code>plugin</code> - Plugin instance registering the recipes</dd>
                                             
                                             
                                             
@@ -1671,39 +1478,8 @@ fun onEnable() {
                                         
 
                                         
-
-                                        
-
-                                        </dl>
-                                    </li>
-                                </ul>
-                                
-                                <a id="registerRecipe(java.util.List,org.bukkit.plugin.java.JavaPlugin)">
-                                    <!--   -->
-                                </a>
-                                <ul class=
-                                              "blockList"
-                                          >
-                                    <li class="blockList">
-                                        <h4>registerRecipe</h4>
-                                        <pre class="methodSignature">@<a href=https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.jvm/-jvm-overloads/index.html>JvmOverloads</a>() final static <a href=https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-unit/index.html>Unit</a> <a href=CustomCrafterAPI.html#registerRecipe(java.util.List,org.bukkit.plugin.java.JavaPlugin,java.lang.Boolean)>registerRecipe</a>(<a href=https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html>List</a>&lt;<a href=recipe/CRecipe.html>CRecipe</a>&gt; recipes, <a href=https://jd.papermc.io/paper/1.21.4/org/bukkit/plugin/java/JavaPlugin.html>JavaPlugin</a> plugin)</pre>
-                                        <div class="block"><p>Registers the provided recipes and fires <a href=event/RegisterCustomRecipeEvent.html>RegisterCustomRecipeEvent</a>.</p></div>
-
-                                        <dl>
-
-                                        
-                                            <dt><span class="paramLabel">Parameters:</span></dt>
-                                            
-                                            
-                                            <dd><code>recipes</code> - Recipes to register</dd>
-                                            
-                                            
-                                            
-                                            <dd><code>plugin</code> - Plugin instance registering the recipes</dd>
-                                            
-                                            
-                                        
-
+                                            <dt><span class="returnLabel">Returns:</span></dt>
+                                            <dd><p><a href=util/ValidationResult.Valid.html>ValidationResult</a> if registered. Otherwise every violation found, including the case where <a href=CustomCrafterAPI.html#registerRecipe(java.util.List,java.lang.Boolean)>recipes</a> is empty.</p></dd>
                                         
 
                                         
@@ -1720,8 +1496,11 @@ fun onEnable() {
                                           >
                                     <li class="blockList">
                                         <h4>registerRecipe</h4>
-                                        <pre class="methodSignature">@<a href=https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.jvm/-jvm-overloads/index.html>JvmOverloads</a>() final static <a href=https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-unit/index.html>Unit</a> <a href=CustomCrafterAPI.html#registerRecipe(java.util.List,org.bukkit.plugin.java.JavaPlugin,java.lang.Boolean)>registerRecipe</a>(<a href=https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html>List</a>&lt;<a href=recipe/CRecipe.html>CRecipe</a>&gt; recipes)</pre>
-                                        <div class="block"><p>Registers the provided recipes and fires <a href=event/RegisterCustomRecipeEvent.html>RegisterCustomRecipeEvent</a>.</p></div>
+                                        <pre class="methodSignature">@<a href=https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.jvm/-jvm-overloads/index.html>JvmOverloads</a>() final static <a href=util/ValidationResult.html>ValidationResult</a> <a href=CustomCrafterAPI.html#registerRecipe(java.util.List,java.lang.Boolean)>registerRecipe</a>(<a href=https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html>List</a>&lt;<a href=recipe/CRecipe.html>CRecipe</a>&gt; recipes)</pre>
+                                        <div class="block"><p>Registers the provided recipes and fires <a href=event/RegisterCustomRecipeEvent.html>RegisterCustomRecipeEvent</a>.</p><p>Recipes are validated with <a href=recipe/CVanillaRecipe.html#validate()>CRecipe.validate</a> first. If any of them is invalid, none of <a href=CustomCrafterAPI.html#registerRecipe(java.util.List,java.lang.Boolean)>recipes</a> is registered and the event is not fired.</p><pre><code>val result: ValidationResult = CustomCrafterAPI.registerRecipe(listOf(recipe))
+if (!result.isValid) {
+    result.messages().forEach { println(it) }
+}</code></pre></div>
 
                                         <dl>
 
@@ -1735,6 +1514,9 @@ fun onEnable() {
                                         
 
                                         
+                                            <dt><span class="returnLabel">Returns:</span></dt>
+                                            <dd><p><a href=util/ValidationResult.Valid.html>ValidationResult</a> if registered. Otherwise every violation found, including the case where <a href=CustomCrafterAPI.html#registerRecipe(java.util.List,java.lang.Boolean)>recipes</a> is empty.</p></dd>
+                                        
 
                                         
 
@@ -1742,7 +1524,7 @@ fun onEnable() {
                                     </li>
                                 </ul>
                                 
-                                <a id="unregisterRecipe(java.lang.String,org.bukkit.plugin.java.JavaPlugin,java.lang.Boolean)">
+                                <a id="unregisterRecipe(java.lang.String,java.lang.Boolean)">
                                     <!--   -->
                                 </a>
                                 <ul class=
@@ -1750,8 +1532,8 @@ fun onEnable() {
                                           >
                                     <li class="blockList">
                                         <h4>unregisterRecipe</h4>
-                                        <pre class="methodSignature">@<a href=https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.jvm/-jvm-overloads/index.html>JvmOverloads</a>() final static <a href=https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-unit/index.html>Unit</a> <a href=CustomCrafterAPI.html#unregisterRecipe(java.lang.String,org.bukkit.plugin.java.JavaPlugin,java.lang.Boolean)>unregisterRecipe</a>(<a href=https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html>String</a> name, <a href=https://jd.papermc.io/paper/1.21.4/org/bukkit/plugin/java/JavaPlugin.html>JavaPlugin</a> plugin, <a href=https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Boolean.html>Boolean</a> calledAsync)</pre>
-                                        <div class="block"><p>Unregisters recipes that match the specified conditions.</p><p>If both <a href=CustomCrafterAPI.html#unregisterRecipe(java.lang.String,org.bukkit.plugin.java.JavaPlugin,java.lang.Boolean)>name</a> and <a href=CustomCrafterAPI.html#unregisterRecipe(java.lang.String,org.bukkit.plugin.java.JavaPlugin,java.lang.Boolean)>plugin</a> are <code>null</code>, all registered recipes are unregistered.</p></div>
+                                        <pre class="methodSignature">@<a href=https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.jvm/-jvm-overloads/index.html>JvmOverloads</a>() final static <a href=https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-unit/index.html>Unit</a> <a href=CustomCrafterAPI.html#unregisterRecipe(java.lang.String,java.lang.Boolean)>unregisterRecipe</a>(<a href=https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html>String</a> name, <a href=https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Boolean.html>Boolean</a> calledAsync)</pre>
+                                        <div class="block"><p>Unregisters every recipe whose name exactly matches <a href=CustomCrafterAPI.html#unregisterRecipe(java.lang.String,java.lang.Boolean)>name</a>, regardless of which plugin registered it.</p></div>
 
                                         <dl>
 
@@ -1759,49 +1541,11 @@ fun onEnable() {
                                             <dt><span class="paramLabel">Parameters:</span></dt>
                                             
                                             
-                                            <dd><code>name</code> - Target recipe name to filter by.</dd>
-                                            
-                                            
-                                            
-                                            <dd><code>plugin</code> - Plugin instance to filter by registering plugin.</dd>
+                                            <dd><code>name</code> - Target recipe name</dd>
                                             
                                             
                                             
                                             <dd><code>calledAsync</code> - Called from async processing or not.</dd>
-                                            
-                                            
-                                        
-
-                                        
-
-                                        
-
-                                        </dl>
-                                    </li>
-                                </ul>
-                                
-                                <a id="unregisterRecipe(java.lang.String,org.bukkit.plugin.java.JavaPlugin)">
-                                    <!--   -->
-                                </a>
-                                <ul class=
-                                              "blockList"
-                                          >
-                                    <li class="blockList">
-                                        <h4>unregisterRecipe</h4>
-                                        <pre class="methodSignature">@<a href=https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.jvm/-jvm-overloads/index.html>JvmOverloads</a>() final static <a href=https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-unit/index.html>Unit</a> <a href=CustomCrafterAPI.html#unregisterRecipe(java.lang.String,org.bukkit.plugin.java.JavaPlugin,java.lang.Boolean)>unregisterRecipe</a>(<a href=https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html>String</a> name, <a href=https://jd.papermc.io/paper/1.21.4/org/bukkit/plugin/java/JavaPlugin.html>JavaPlugin</a> plugin)</pre>
-                                        <div class="block"><p>Unregisters recipes that match the specified conditions.</p><p>If both <a href=CustomCrafterAPI.html#unregisterRecipe(java.lang.String,org.bukkit.plugin.java.JavaPlugin,java.lang.Boolean)>name</a> and <a href=CustomCrafterAPI.html#unregisterRecipe(java.lang.String,org.bukkit.plugin.java.JavaPlugin,java.lang.Boolean)>plugin</a> are <code>null</code>, all registered recipes are unregistered.</p></div>
-
-                                        <dl>
-
-                                        
-                                            <dt><span class="paramLabel">Parameters:</span></dt>
-                                            
-                                            
-                                            <dd><code>name</code> - Target recipe name to filter by.</dd>
-                                            
-                                            
-                                            
-                                            <dd><code>plugin</code> - Plugin instance to filter by registering plugin.</dd>
                                             
                                             
                                         
@@ -1822,8 +1566,8 @@ fun onEnable() {
                                           >
                                     <li class="blockList">
                                         <h4>unregisterRecipe</h4>
-                                        <pre class="methodSignature">@<a href=https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.jvm/-jvm-overloads/index.html>JvmOverloads</a>() final static <a href=https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-unit/index.html>Unit</a> <a href=CustomCrafterAPI.html#unregisterRecipe(java.lang.String,org.bukkit.plugin.java.JavaPlugin,java.lang.Boolean)>unregisterRecipe</a>(<a href=https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html>String</a> name)</pre>
-                                        <div class="block"><p>Unregisters recipes that match the specified conditions.</p><p>If both <a href=CustomCrafterAPI.html#unregisterRecipe(java.lang.String,org.bukkit.plugin.java.JavaPlugin,java.lang.Boolean)>name</a> and <a href=CustomCrafterAPI.html#unregisterRecipe(java.lang.String,org.bukkit.plugin.java.JavaPlugin,java.lang.Boolean)>plugin</a> are <code>null</code>, all registered recipes are unregistered.</p></div>
+                                        <pre class="methodSignature">@<a href=https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.jvm/-jvm-overloads/index.html>JvmOverloads</a>() final static <a href=https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-unit/index.html>Unit</a> <a href=CustomCrafterAPI.html#unregisterRecipe(java.lang.String,java.lang.Boolean)>unregisterRecipe</a>(<a href=https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html>String</a> name)</pre>
+                                        <div class="block"><p>Unregisters every recipe whose name exactly matches <a href=CustomCrafterAPI.html#unregisterRecipe(java.lang.String,java.lang.Boolean)>name</a>, regardless of which plugin registered it.</p></div>
 
                                         <dl>
 
@@ -1831,32 +1575,9 @@ fun onEnable() {
                                             <dt><span class="paramLabel">Parameters:</span></dt>
                                             
                                             
-                                            <dd><code>name</code> - Target recipe name to filter by.</dd>
+                                            <dd><code>name</code> - Target recipe name</dd>
                                             
                                             
-                                        
-
-                                        
-
-                                        
-
-                                        </dl>
-                                    </li>
-                                </ul>
-                                
-                                <a id="unregisterRecipe()">
-                                    <!--   -->
-                                </a>
-                                <ul class=
-                                              "blockList"
-                                          >
-                                    <li class="blockList">
-                                        <h4>unregisterRecipe</h4>
-                                        <pre class="methodSignature">@<a href=https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.jvm/-jvm-overloads/index.html>JvmOverloads</a>() final static <a href=https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-unit/index.html>Unit</a> <a href=CustomCrafterAPI.html#unregisterRecipe(java.lang.String,org.bukkit.plugin.java.JavaPlugin,java.lang.Boolean)>unregisterRecipe</a>()</pre>
-                                        <div class="block"><p>Unregisters recipes that match the specified conditions.</p><p>If both <a href=CustomCrafterAPI.html#unregisterRecipe(java.lang.String,org.bukkit.plugin.java.JavaPlugin,java.lang.Boolean)>name</a> and <a href=CustomCrafterAPI.html#unregisterRecipe(java.lang.String,org.bukkit.plugin.java.JavaPlugin,java.lang.Boolean)>plugin</a> are <code>null</code>, all registered recipes are unregistered.</p></div>
-
-                                        <dl>
-
                                         
 
                                         
@@ -1941,8 +1662,8 @@ fun onEnable() {
                                           >
                                     <li class="blockList">
                                         <h4>setAllCandidateUIDesigner</h4>
-                                        <pre class="methodSignature"> final static <a href=https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-unit/index.html>Unit</a> <a href=CustomCrafterAPI.html#setAllCandidateUIDesigner(io.github.sakaki_aruka.customcrafter.ui.AllCandidateUIDesigner)>setAllCandidateUIDesigner</a>(<a href=ui/AllCandidateUIDesigner.html>AllCandidateUIDesigner</a> designer)</pre>
-                                        <div class="block"><p>Sets the <a href=ui/AllCandidateUIDesigner.html>AllCandidateUIDesigner</a>.</p><p>Throws an exception if the <a href=ui/AllCandidateUIDesigner.Baked.html>AllCandidateUIDesigner.Baked</a> produced by calling <a href=ui/AllCandidateUIDesigner.Companion.html#bakeWithEmptyContext(io.github.sakaki_aruka.customcrafter.ui.AllCandidateUIDesigner)>AllCandidateUIDesigner.bakeWithEmptyContext</a> on <a href=CustomCrafterAPI.html#setAllCandidateUIDesigner(io.github.sakaki_aruka.customcrafter.ui.AllCandidateUIDesigner)>designer</a> fails <a href=ui/AllCandidateUIDesigner.Baked.html#isValid()>AllCandidateUIDesigner.Baked.isValid</a>.</p></div>
+                                        <pre class="methodSignature"> final static <a href=util/ValidationResult.html>ValidationResult</a> <a href=CustomCrafterAPI.html#setAllCandidateUIDesigner(io.github.sakaki_aruka.customcrafter.ui.AllCandidateUIDesigner)>setAllCandidateUIDesigner</a>(<a href=ui/AllCandidateUIDesigner.html>AllCandidateUIDesigner</a> designer)</pre>
+                                        <div class="block"><p>Sets the <a href=ui/AllCandidateUIDesigner.html>AllCandidateUIDesigner</a>.</p><p>The <a href=ui/AllCandidateUIDesigner.Baked.html>AllCandidateUIDesigner.Baked</a> produced by calling <a href=ui/AllCandidateUIDesigner.Companion.html#bakeWithEmptyContext(io.github.sakaki_aruka.customcrafter.ui.AllCandidateUIDesigner)>AllCandidateUIDesigner.bakeWithEmptyContext</a> on <a href=CustomCrafterAPI.html#setAllCandidateUIDesigner(io.github.sakaki_aruka.customcrafter.ui.AllCandidateUIDesigner)>designer</a> is validated with <a href=ui/AllCandidateUIDesigner.Baked.html#validate()>AllCandidateUIDesigner.Baked.validate</a>. If it is invalid, the current designer is kept and no event is fired.</p></div>
 
                                         <dl>
 
@@ -1956,11 +1677,45 @@ fun onEnable() {
                                         
 
                                         
+                                            <dt><span class="returnLabel">Returns:</span></dt>
+                                            <dd><p><a href=util/ValidationResult.Valid.html>ValidationResult</a> if set. Otherwise every violation found.</p></dd>
+                                        
 
                                         
                                             <dt><span class="sinceLabel">Since:</span></dt>
                                             
                                                 <dd><p>5.2.0</p></dd>
+                                            
+                                        
+
+                                        </dl>
+                                    </li>
+                                </ul>
+                                
+                                <a id="getAsyncAPIInstance()">
+                                    <!--   -->
+                                </a>
+                                <ul class=
+                                              "blockList"
+                                          >
+                                    <li class="blockList">
+                                        <h4>getAsyncAPIInstance</h4>
+                                        <pre class="methodSignature"> final static FoliaLib <a href=CustomCrafterAPI.html#getAsyncAPIInstance()>getAsyncAPIInstance</a>()</pre>
+                                        <div class="block"><p>Returns AsyncAPI (FoliaLib) instance.</p></div>
+
+                                        <dl>
+
+                                        
+
+                                        
+                                            <dt><span class="returnLabel">Returns:</span></dt>
+                                            <dd><p>FoliaLib AsyncAPI (FoliaLib) instance</p></dd>
+                                        
+
+                                        
+                                            <dt><span class="sinceLabel">Since:</span></dt>
+                                            
+                                                <dd><p>5.5.0</p></dd>
                                             
                                         
 

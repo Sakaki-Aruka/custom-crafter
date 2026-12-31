@@ -292,6 +292,30 @@ public final class <span class="typeNameLabel"><a href=Explainer.Log.html>Explai
                                             <td class="colLast"></td>
                                         </tr>
                                         
+                                        <tr id="i3" class="rowColor">
+                                            <td class="colFirst"><code>final static <a href=Explainer.Log.html>Explainer.Log</a></code>
+                                            </td>
+                                            <th class="colSecond" scope="row"><code><a href=Explainer.Log.html#warn(java.lang.String)>warn</a>(<a href=https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html>String</a> line) </code>
+                                            </th>
+                                            <td class="colLast">Creates a <a href=Explainer.Log.html>Log</a> at <a href=Explainer.Loglevel.html#WARN>Loglevel.WARN</a>.</td>
+                                        </tr>
+                                        
+                                        <tr id="i4" class="altColor">
+                                            <td class="colFirst"><code>final static <a href=Explainer.Log.html>Explainer.Log</a></code>
+                                            </td>
+                                            <th class="colSecond" scope="row"><code><a href=Explainer.Log.html#info(java.lang.String)>info</a>(<a href=https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html>String</a> line) </code>
+                                            </th>
+                                            <td class="colLast">Creates a <a href=Explainer.Log.html>Log</a> at <a href=Explainer.Loglevel.html#INFO>Loglevel.INFO</a>.</td>
+                                        </tr>
+                                        
+                                        <tr id="i5" class="rowColor">
+                                            <td class="colFirst"><code>final static <a href=Explainer.Log.html>Explainer.Log</a></code>
+                                            </td>
+                                            <th class="colSecond" scope="row"><code><a href=Explainer.Log.html#debug(java.lang.String)>debug</a>(<a href=https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html>String</a> line) </code>
+                                            </th>
+                                            <td class="colLast">Creates a <a href=Explainer.Log.html>Log</a> at <a href=Explainer.Loglevel.html#DEBUG>Loglevel.DEBUG</a>.</td>
+                                        </tr>
+                                        
                                         </tbody>
                                     </table>
                                 </div>
@@ -409,7 +433,7 @@ public final class <span class="typeNameLabel"><a href=Explainer.Log.html>Explai
                                     <!--   -->
                                 </a>
                                 <ul class=
-                                              "blockListLast"
+                                              "blockList"
                                           >
                                     <li class="blockList">
                                         <h4>toString</h4>
@@ -422,6 +446,120 @@ public final class <span class="typeNameLabel"><a href=Explainer.Log.html>Explai
 
                                         
 
+                                        
+
+                                        </dl>
+                                    </li>
+                                </ul>
+                                
+                                <a id="warn(java.lang.String)">
+                                    <!--   -->
+                                </a>
+                                <ul class=
+                                              "blockList"
+                                          >
+                                    <li class="blockList">
+                                        <h4>warn</h4>
+                                        <pre class="methodSignature"> final static <a href=Explainer.Log.html>Explainer.Log</a> <a href=Explainer.Log.html#warn(java.lang.String)>warn</a>(<a href=https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html>String</a> line)</pre>
+                                        <div class="block"><p>Creates a <a href=Explainer.Log.html>Log</a> at <a href=Explainer.Loglevel.html#WARN>Loglevel.WARN</a>.</p></div>
+
+                                        <dl>
+
+                                        
+                                            <dt><span class="paramLabel">Parameters:</span></dt>
+                                            
+                                            
+                                            <dd><code>line</code> - Message body.</dd>
+                                            
+                                            
+                                        
+
+                                        
+                                            <dt><span class="returnLabel">Returns:</span></dt>
+                                            <dd><p><a href=Explainer.Log.html>Log</a> A new line. It is not recorded until passed to <a href=Explainer.html#write(io.github.sakaki_aruka.customcrafter.debug.Explainer.Log)>Explainer.write</a>.</p></dd>
+                                        
+
+                                        
+                                            <dt><span class="sinceLabel">Since:</span></dt>
+                                            
+                                                <dd><p>5.5.0</p></dd>
+                                            
+                                        
+
+                                        </dl>
+                                    </li>
+                                </ul>
+                                
+                                <a id="info(java.lang.String)">
+                                    <!--   -->
+                                </a>
+                                <ul class=
+                                              "blockList"
+                                          >
+                                    <li class="blockList">
+                                        <h4>info</h4>
+                                        <pre class="methodSignature"> final static <a href=Explainer.Log.html>Explainer.Log</a> <a href=Explainer.Log.html#info(java.lang.String)>info</a>(<a href=https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html>String</a> line)</pre>
+                                        <div class="block"><p>Creates a <a href=Explainer.Log.html>Log</a> at <a href=Explainer.Loglevel.html#INFO>Loglevel.INFO</a>.</p></div>
+
+                                        <dl>
+
+                                        
+                                            <dt><span class="paramLabel">Parameters:</span></dt>
+                                            
+                                            
+                                            <dd><code>line</code> - Message body.</dd>
+                                            
+                                            
+                                        
+
+                                        
+                                            <dt><span class="returnLabel">Returns:</span></dt>
+                                            <dd><p><a href=Explainer.Log.html>Log</a> A new line. It is not recorded until passed to <a href=Explainer.html#write(io.github.sakaki_aruka.customcrafter.debug.Explainer.Log)>Explainer.write</a>.</p></dd>
+                                        
+
+                                        
+                                            <dt><span class="sinceLabel">Since:</span></dt>
+                                            
+                                                <dd><p>5.5.0</p></dd>
+                                            
+                                        
+
+                                        </dl>
+                                    </li>
+                                </ul>
+                                
+                                <a id="debug(java.lang.String)">
+                                    <!--   -->
+                                </a>
+                                <ul class=
+                                              "blockListLast"
+                                          >
+                                    <li class="blockList">
+                                        <h4>debug</h4>
+                                        <pre class="methodSignature"> final static <a href=Explainer.Log.html>Explainer.Log</a> <a href=Explainer.Log.html#debug(java.lang.String)>debug</a>(<a href=https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html>String</a> line)</pre>
+                                        <div class="block"><p>Creates a <a href=Explainer.Log.html>Log</a> at <a href=Explainer.Loglevel.html#DEBUG>Loglevel.DEBUG</a>.</p></div>
+
+                                        <dl>
+
+                                        
+                                            <dt><span class="paramLabel">Parameters:</span></dt>
+                                            
+                                            
+                                            <dd><code>line</code> - Message body.</dd>
+                                            
+                                            
+                                        
+
+                                        
+                                            <dt><span class="returnLabel">Returns:</span></dt>
+                                            <dd><p><a href=Explainer.Log.html>Log</a> A new line. It is not recorded until passed to <a href=Explainer.html#write(io.github.sakaki_aruka.customcrafter.debug.Explainer.Log)>Explainer.write</a>.</p></dd>
+                                        
+
+                                        
+                                            <dt><span class="sinceLabel">Since:</span></dt>
+                                            
+                                                <dd><p>5.5.0</p></dd>
+                                            
                                         
 
                                         </dl>

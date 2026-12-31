@@ -402,9 +402,9 @@ groups = [Group1{ (0, 0), (0, 1) }]</code></pre><p><a href=GroupRecipe.html#reci
                                         </tr>
                                         
                                         <tr id="i7" class="rowColor">
-                                            <td class="colFirst"><code><a href=https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-unit/index.html>Unit</a></code>
+                                            <td class="colFirst"><code><a href=../util/ValidationResult.html>ValidationResult</a></code>
                                             </td>
-                                            <th class="colSecond" scope="row"><code><a href=GroupRecipe.html#isValidRecipe()>isValidRecipe</a>() </code>
+                                            <th class="colSecond" scope="row"><code><a href=GroupRecipe.html#validate()>validate</a>() </code>
                                             </th>
                                             <td class="colLast">Validates this <a href=CRecipe.html>CRecipe</a>.</td>
                                         </tr>
@@ -729,29 +729,35 @@ groups = [Group1{ (0, 0), (0, 1) }]</code></pre><p><a href=GroupRecipe.html#reci
                                     </li>
                                 </ul>
                                 
-                                <a id="isValidRecipe()">
+                                <a id="validate()">
                                     <!--   -->
                                 </a>
                                 <ul class=
                                               "blockList"
                                           >
                                     <li class="blockList">
-                                        <h4>isValidRecipe</h4>
-                                        <pre class="methodSignature"> <a href=https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-unit/index.html>Unit</a> <a href=GroupRecipe.html#isValidRecipe()>isValidRecipe</a>()</pre>
-                                        <div class="block"><p>Validates this <a href=CRecipe.html>CRecipe</a>.</p><p>CRecipe's default implementation checks below conditions.</p><ul><li><p>CRecipe.items size is in range 1 to 36</p></li><li><p>All contained <a href=../matter/CMatter.html>CMatter</a> pass <a href=../matter/potion/CPotionMatterImpl.html#isValidMatter()>CMatter.isValidMatter</a></p></li></ul><pre><code>// (Usage)
+                                        <h4>validate</h4>
+                                        <pre class="methodSignature"> <a href=../util/ValidationResult.html>ValidationResult</a> <a href=GroupRecipe.html#validate()>validate</a>()</pre>
+                                        <div class="block"><p>Validates this <a href=CRecipe.html>CRecipe</a>.</p><p>CRecipe's default implementation checks below conditions.</p><ul><li><p>CRecipe.items size is in range 1 to 36</p></li><li><p>All contained <a href=../matter/CMatter.html>CMatter</a> pass <a href=../matter/potion/CPotionMatterImpl.html#validate()>CMatter.validate</a></p></li></ul><pre><code>// (Usage)
 val recipe: CRecipe = ~~~
-recipe.isValidRecipe()</code></pre></div>
+val result: ValidationResult = recipe.validate()
+if (!result.isValid) {
+    result.reasons.forEach { println(it.message) }
+}</code></pre></div>
 
                                         <dl>
 
                                         
 
                                         
+                                            <dt><span class="returnLabel">Returns:</span></dt>
+                                            <dd><p><a href=../util/ValidationResult.html>ValidationResult</a> Every violation found, or <a href=../util/ValidationResult.Valid.html>ValidationResult.Valid</a></p></dd>
+                                        
 
                                         
                                             <dt><span class="sinceLabel">Since:</span></dt>
                                             
-                                                <dd><p>5.0.15</p></dd>
+                                                <dd><p>5.5.0</p></dd>
                                             
                                         
 
@@ -768,7 +774,7 @@ recipe.isValidRecipe()</code></pre></div>
                                     <li class="blockList">
                                         <h4>createGroups</h4>
                                         <pre class="methodSignature"> final static <a href=https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Set.html>Set</a>&lt;<a href=GroupRecipe.Context.html>GroupRecipe.Context</a>&gt; <a href=GroupRecipe.html#createGroups(java.util.Map,java.util.Set)>createGroups</a>(<a href=https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Map.html>Map</a>&lt;<a href=CoordinateComponent.html>CoordinateComponent</a>, <a href=../matter/CMatter.html>CMatter</a>&gt; items, <a href=https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Set.html>Set</a>&lt;<a href=GroupRecipe.Context.html>GroupRecipe.Context</a>&gt; missingGroups)</pre>
-                                        <div class="block"><p>Creates a collection of GroupRecipe.Context s, which are grouping settings that can be set in GroupRecipe#groups.</p><p><a href=GroupRecipe.html#createGroups(java.util.Map,java.util.Set)>missingGroups</a> is a collection of already created Context s; any Contexts for coordinates that are not included will be created with default settings and grouped into a single collection.</p><p>If invalid state Context found from a specified set, throws an exception.</p></div>
+                                        <div class="block"><p>Creates a collection of GroupRecipe.Context s, which are grouping settings that can be set in GroupRecipe#groups.</p><p><a href=GroupRecipe.html#createGroups(java.util.Map,java.util.Set)>missingGroups</a> is a collection of already created Context s; any Contexts for coordinates that are not included will be created with default settings and grouped into a single collection.</p><p>If the resulting set is invalid, throws an exception.</p></div>
 
                                         <dl>
 

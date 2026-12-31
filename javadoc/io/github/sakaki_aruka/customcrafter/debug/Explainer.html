@@ -319,6 +319,14 @@ public final class <span class="typeNameLabel"><a href=Explainer.html>Explainer<
                                         </tr>
                                         
                                         <tr id="i3" class="rowColor">
+                                            <td class="colFirst"><code>final <a href=https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-unit/index.html>Unit</a></code>
+                                            </td>
+                                            <th class="colSecond" scope="row"><code><a href=Explainer.html#write(io.github.sakaki_aruka.customcrafter.debug.Explainer.Log)>write</a>(<a href=Explainer.Log.html>Explainer.Log</a> log) </code>
+                                            </th>
+                                            <td class="colLast">Records <a href=Explainer.html#write(io.github.sakaki_aruka.customcrafter.debug.Explainer.Log)>log</a> when its <a href=Explainer.Log.html#level>Log.level</a> is not more verbose than verbosity.</td>
+                                        </tr>
+                                        
+                                        <tr id="i4" class="altColor">
                                             <td class="colFirst"><code>final <a href=https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html>List</a>&lt;<a href=Explainer.Log.html>Explainer.Log</a>&gt;</code>
                                             </td>
                                             <th class="colSecond" scope="row"><code><a href=Explainer.html#getLogs()>getLogs</a>() </code>
@@ -326,7 +334,7 @@ public final class <span class="typeNameLabel"><a href=Explainer.html>Explainer<
                                             <td class="colLast">Returns every recorded line in the order it was written.</td>
                                         </tr>
                                         
-                                        <tr id="i4" class="altColor">
+                                        <tr id="i5" class="rowColor">
                                             <td class="colFirst"><code>final <a href=https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html>List</a>&lt;<a href=https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html>String</a>&gt;</code>
                                             </td>
                                             <th class="colSecond" scope="row"><code><a href=Explainer.html#getStringList(io.github.sakaki_aruka.customcrafter.debug.Explainer.Loglevel)>getStringList</a>(<a href=Explainer.Loglevel.html>Explainer.Loglevel</a> targetLevels) </code>
@@ -334,7 +342,15 @@ public final class <span class="typeNameLabel"><a href=Explainer.html>Explainer<
                                             <td class="colLast">Returns recorded lines rendered as <code>&quot;[LEVEL] message&quot;</code>, keeping only <a href=Explainer.html#getStringList(io.github.sakaki_aruka.customcrafter.debug.Explainer.Loglevel)>targetLevels</a>.</td>
                                         </tr>
                                         
-                                        <tr id="i5" class="rowColor">
+                                        <tr id="i6" class="altColor">
+                                            <td class="colFirst"><code>final <a href=https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-unit/index.html>Unit</a></code>
+                                            </td>
+                                            <th class="colSecond" scope="row"><code><a href=Explainer.html#clear()>clear</a>() </code>
+                                            </th>
+                                            <td class="colLast">Removes every recorded line.</td>
+                                        </tr>
+                                        
+                                        <tr id="i7" class="rowColor">
                                             <td class="colFirst"><code><a href=https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html>String</a></code>
                                             </td>
                                             <th class="colSecond" scope="row"><code><a href=Explainer.html#toString()>toString</a>() </code>
@@ -523,6 +539,41 @@ public final class <span class="typeNameLabel"><a href=Explainer.html>Explainer<
                                     </li>
                                 </ul>
                                 
+                                <a id="write(io.github.sakaki_aruka.customcrafter.debug.Explainer.Log)">
+                                    <!--   -->
+                                </a>
+                                <ul class=
+                                              "blockList"
+                                          >
+                                    <li class="blockList">
+                                        <h4>write</h4>
+                                        <pre class="methodSignature"> final <a href=https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-unit/index.html>Unit</a> <a href=Explainer.html#write(io.github.sakaki_aruka.customcrafter.debug.Explainer.Log)>write</a>(<a href=Explainer.Log.html>Explainer.Log</a> log)</pre>
+                                        <div class="block"><p>Records <a href=Explainer.html#write(io.github.sakaki_aruka.customcrafter.debug.Explainer.Log)>log</a> when its <a href=Explainer.Log.html#level>Log.level</a> is not more verbose than verbosity. Otherwise, <a href=Explainer.html#write(io.github.sakaki_aruka.customcrafter.debug.Explainer.Log)>log</a> is discarded.</p><p>Does the same as <a href=Explainer.html#writeLog(io.github.sakaki_aruka.customcrafter.debug.Explainer.Loglevel,java.lang.String)>writeLog</a>, but takes an already created <a href=Explainer.Log.html>Log</a>.</p></div>
+
+                                        <dl>
+
+                                        
+                                            <dt><span class="paramLabel">Parameters:</span></dt>
+                                            
+                                            
+                                            <dd><code>log</code> - Line to record</dd>
+                                            
+                                            
+                                        
+
+                                        
+
+                                        
+                                            <dt><span class="sinceLabel">Since:</span></dt>
+                                            
+                                                <dd><p>5.5.0</p></dd>
+                                            
+                                        
+
+                                        </dl>
+                                    </li>
+                                </ul>
+                                
                                 <a id="getLogs()">
                                     <!--   -->
                                 </a>
@@ -585,6 +636,34 @@ public final class <span class="typeNameLabel"><a href=Explainer.html>Explainer<
                                             <dt><span class="sinceLabel">Since:</span></dt>
                                             
                                                 <dd><p>5.3.0</p></dd>
+                                            
+                                        
+
+                                        </dl>
+                                    </li>
+                                </ul>
+                                
+                                <a id="clear()">
+                                    <!--   -->
+                                </a>
+                                <ul class=
+                                              "blockList"
+                                          >
+                                    <li class="blockList">
+                                        <h4>clear</h4>
+                                        <pre class="methodSignature"> final <a href=https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-unit/index.html>Unit</a> <a href=Explainer.html#clear()>clear</a>()</pre>
+                                        <div class="block"><p>Removes every recorded line.</p><p>verbosity and name are kept, so this instance can be used for another run. Lines written by other threads while this is running may remain.</p></div>
+
+                                        <dl>
+
+                                        
+
+                                        
+
+                                        
+                                            <dt><span class="sinceLabel">Since:</span></dt>
+                                            
+                                                <dd><p>5.5.0</p></dd>
                                             
                                         
 

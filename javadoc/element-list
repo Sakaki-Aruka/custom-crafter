@@ -33,7 +33,9 @@ $dokka.location:io.github.sakaki_aruka.customcrafter.ui/AllCandidateUIDesigner.C
 $dokka.location:io.github.sakaki_aruka.customcrafter.ui/CraftUIDesigner.Baked///PointingToDeclaration/io/github/sakaki_aruka/customcrafter/ui/CraftUIDesigner.Baked.html
 $dokka.location:io.github.sakaki_aruka.customcrafter.ui/CraftUIDesigner.Companion///PointingToDeclaration/io/github/sakaki_aruka/customcrafter/ui/CraftUIDesigner.Companion.html
 $dokka.location:io.github.sakaki_aruka.customcrafter.ui/CraftUIDesigner.Context///PointingToDeclaration/io/github/sakaki_aruka/customcrafter/ui/CraftUIDesigner.Context.html
-$dokka.location:io.github.sakaki_aruka.customcrafter/CustomCrafterAPI.NameStrictLevel///PointingToDeclaration/io/github/sakaki_aruka/customcrafter/CustomCrafterAPI.NameStrictLevel.html
+$dokka.location:io.github.sakaki_aruka.customcrafter.util/ValidationResult.Companion///PointingToDeclaration/io/github/sakaki_aruka/customcrafter/util/ValidationResult.Companion.html
+$dokka.location:io.github.sakaki_aruka.customcrafter.util/ValidationResult.Invalid///PointingToDeclaration/io/github/sakaki_aruka/customcrafter/util/ValidationResult.Invalid.html
+$dokka.location:io.github.sakaki_aruka.customcrafter.util/ValidationResult.Valid///PointingToDeclaration/io/github/sakaki_aruka/customcrafter/util/ValidationResult.Valid.html
 $dokka.location:io.github.sakaki_aruka.customcrafter/CustomCrafterAPI.VersionType///PointingToDeclaration/io/github/sakaki_aruka/customcrafter/CustomCrafterAPI.VersionType.html
 io.github.sakaki_aruka.customcrafter
 io.github.sakaki_aruka.customcrafter.debug

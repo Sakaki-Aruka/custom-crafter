@@ -344,9 +344,9 @@ public final class <span class="typeNameLabel"><a href=GroupRecipe.Matter.html>G
                                         </tr>
                                         
                                         <tr id="i6" class="altColor">
-                                            <td class="colFirst"><code><a href=https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-unit/index.html>Unit</a></code>
+                                            <td class="colFirst"><code><a href=../util/ValidationResult.html>ValidationResult</a></code>
                                             </td>
-                                            <th class="colSecond" scope="row"><code><a href=GroupRecipe.Matter.html#isValidMatter()>isValidMatter</a>() </code>
+                                            <th class="colSecond" scope="row"><code><a href=GroupRecipe.Matter.html#validate()>validate</a>() </code>
                                             </th>
                                             <td class="colLast">Validates this matter.</td>
                                         </tr>
@@ -555,23 +555,31 @@ public final class <span class="typeNameLabel"><a href=GroupRecipe.Matter.html>G
                                     </li>
                                 </ul>
                                 
-                                <a id="isValidMatter()">
+                                <a id="validate()">
                                     <!--   -->
                                 </a>
                                 <ul class=
                                               "blockList"
                                           >
                                     <li class="blockList">
-                                        <h4>isValidMatter</h4>
-                                        <pre class="methodSignature"> <a href=https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-unit/index.html>Unit</a> <a href=GroupRecipe.Matter.html#isValidMatter()>isValidMatter</a>()</pre>
-                                        <div class="block"><p>Validates this matter.</p></div>
+                                        <h4>validate</h4>
+                                        <pre class="methodSignature"> <a href=../util/ValidationResult.html>ValidationResult</a> <a href=GroupRecipe.Matter.html#validate()>validate</a>()</pre>
+                                        <div class="block"><p>Validates this matter.</p><p>Unlike <a href=../matter/potion/CPotionMatterImpl.html#validate()>CMatter.validate</a>, <a href=https://jd.papermc.io/paper/1.21.4/org/bukkit/Material.html#AIR>Material.AIR</a> is allowed in candidate as long as at least one other material is contained.</p></div>
 
                                         <dl>
 
                                         
 
                                         
+                                            <dt><span class="returnLabel">Returns:</span></dt>
+                                            <dd><p><a href=../util/ValidationResult.html>ValidationResult</a> Every violation found, or <a href=../util/ValidationResult.Valid.html>ValidationResult.Valid</a></p></dd>
+                                        
 
+                                        
+                                            <dt><span class="sinceLabel">Since:</span></dt>
+                                            
+                                                <dd><p>5.5.0</p></dd>
+                                            
                                         
 
                                         </dl>

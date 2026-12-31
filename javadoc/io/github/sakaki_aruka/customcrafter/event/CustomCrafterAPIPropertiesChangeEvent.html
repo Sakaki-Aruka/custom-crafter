@@ -121,27 +121,27 @@ extends <a href=https://jd.papermc.io/paper/1.21.4/org/bukkit/event/Event.html>E
 object PropertiesChangeListener: Listener {
     @EventHandler
     fun &lt;T&gt; CustomCrafterAPIPropertiesChangeEvent&lt;T&gt;.onChange() {
-        val baseKey = CustomCrafterAPIPropertiesChangeEvent.PropertyKey.BASE_BLOCK
-        if (this.propertyName != baseKey.name) {
+        val sideKey = CustomCrafterAPIPropertiesChangeEvent.PropertyKey.BASE_BLOCK_SIDE
+        if (this.propertyName != sideKey.name) {
             return
         }
-        val baseTypeOld: Material = this.oldValue.getOrNull(baseKey) ?: return
-        CustomCrafterAPI.setBaseBlock(baseTypeOld)
+        val sideOld: Int = this.oldValue.getOrNull(sideKey) ?: return
+        CustomCrafterAPI.setBaseBlockSideSize(sideOld)
         println(&quot;I rejected new setting... Hahaha!!!&quot;)
     }
 }</code></pre><pre><code>// Example Code (Safe / Java)
 public class PropertiesChangeListener implements Listener {
     @EventHandler
     public void &lt;T&gt; onChange(CustomCrafterAPIPropertiesChangeEvent&lt;T&gt; event) {
-        String baseKey = CustomCrafterAPIPropertiesChangeEvent.PropertyKey.BASE_BLOCK;
-        if (!event.getPropertyName().equals(baseKey.getName())) {
+        CustomCrafterAPIPropertiesChangeEvent.PropertyKey&lt;Integer&gt; sideKey = CustomCrafterAPIPropertiesChangeEvent.PropertyKey.BASE_BLOCK_SIDE;
+        if (!event.getPropertyName().equals(sideKey.getName())) {
             return;
         }
-        Material baseTypeOld = event.getOldValue().getOrNull(baseKey);
-        if (baseTypeOld == null) {
+        Integer sideOld = event.getOldValue().getOrNull(sideKey);
+        if (sideOld == null) {
             return;
         }
-        CustomCrafterAPI.setBaseBlock(baseTypeOld);
+        CustomCrafterAPI.setBaseBlockSideSize(sideOld);
         System.out.println(&quot;I rejected new setting... Hahaha!!!&quot;);
     }
 }</code></pre></div>

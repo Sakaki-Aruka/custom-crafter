@@ -317,9 +317,9 @@ val baked: BakedDesigner = CraftUIDesigner.bake(designer, context)</code></pre><
                                         </tr>
                                         
                                         <tr id="i5" class="rowColor">
-                                            <td class="colFirst"><code>final <a href=https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-unit/index.html>Unit</a></code>
+                                            <td class="colFirst"><code>final <a href=../util/ValidationResult.html>ValidationResult</a></code>
                                             </td>
-                                            <th class="colSecond" scope="row"><code><a href=CraftUIDesigner.Baked.html#isValid()>isValid</a>() </code>
+                                            <th class="colSecond" scope="row"><code><a href=CraftUIDesigner.Baked.html#validate()>validate</a>() </code>
                                             </th>
                                             <td class="colLast">Validates this baked designer.</td>
                                         </tr>
@@ -530,27 +530,30 @@ val baked: BakedDesigner = CraftUIDesigner.bake(designer, context)</code></pre><
                                     </li>
                                 </ul>
                                 
-                                <a id="isValid()">
+                                <a id="validate()">
                                     <!--   -->
                                 </a>
                                 <ul class=
                                               "blockListLast"
                                           >
                                     <li class="blockList">
-                                        <h4>isValid</h4>
-                                        <pre class="methodSignature"> final <a href=https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-unit/index.html>Unit</a> <a href=CraftUIDesigner.Baked.html#isValid()>isValid</a>()</pre>
-                                        <div class="block"><p>Validates this baked designer.</p></div>
+                                        <h4>validate</h4>
+                                        <pre class="methodSignature"> final <a href=../util/ValidationResult.html>ValidationResult</a> <a href=CraftUIDesigner.Baked.html#validate()>validate</a>()</pre>
+                                        <div class="block"><p>Validates this baked designer.</p><p>CraftSlots must be a 6x6 square, and blankSlots must not contain any 'Material#isAir' icons.</p></div>
 
                                         <dl>
 
                                         
 
                                         
+                                            <dt><span class="returnLabel">Returns:</span></dt>
+                                            <dd><p><a href=../util/ValidationResult.html>ValidationResult</a> Every violation found, or <a href=../util/ValidationResult.Valid.html>ValidationResult.Valid</a></p></dd>
+                                        
 
                                         
                                             <dt><span class="sinceLabel">Since:</span></dt>
                                             
-                                                <dd><p>5.0.16</p></dd>
+                                                <dd><p>5.5.0</p></dd>
                                             
                                         
 
